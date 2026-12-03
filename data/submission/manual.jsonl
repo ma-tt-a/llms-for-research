@@ -1,9 +1,9 @@
-{"instance_id":"cub_01","method":"manual","verdict":null,"supporting_eids":[],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
-{"instance_id":"cub_02","method":"manual","verdict":null,"supporting_eids":[],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
-{"instance_id":"cub_03","method":"manual","verdict":null,"supporting_eids":[],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
-{"instance_id":"cub_04","method":"manual","verdict":null,"supporting_eids":[],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
-{"instance_id":"cub_05","method":"manual","verdict":null,"supporting_eids":[],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
-{"instance_id":"cub_06","method":"manual","verdict":null,"supporting_eids":[],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
+{"instance_id":"cub_01","method":"manual","verdict":null,"supporting_eids":["b057","b058"],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
+{"instance_id":"cub_02","method":"manual","verdict":null,"supporting_eids":["b061","b062"],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
+{"instance_id":"cub_03","method":"manual","verdict":null,"supporting_eids":["b080"],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
+{"instance_id":"cub_04","method":"manual","verdict":null,"supporting_eids":["b080"],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
+{"instance_id":"cub_05","method":"manual","verdict":null,"supporting_eids":["b092"],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
+{"instance_id":"cub_06","method":"manual","verdict":null,"supporting_eids":["b084"],"rationale":null,"annotator_id":"kirill","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
 {"instance_id":"adalora_01","method":"manual","verdict":null,"supporting_eids":["b007"],"rationale":null,"annotator_id":"matvei","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
 {"instance_id":"adalora_02","method":"manual","verdict":null,"supporting_eids":["b037"],"rationale":null,"annotator_id":"matvei","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
 {"instance_id":"adalora_03","method":"manual","verdict":null,"supporting_eids":["b015"],"rationale":null,"annotator_id":"matvei","reviewer_id":null,"changes_from_raw":[],"review_status":null,"human_minutes":null}
