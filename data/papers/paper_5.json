@@ -1,0 +1,679 @@
+{
+  "paper_id": "paper_5",
+  "title": "CUB: Benchmarking Context Utilisation Techniques for Language Models",
+  "blocks": [
+    {
+      "bid": "b001",
+      "kind": "text",
+      "section": "Abstract",
+      "page": 1,
+      "text": "Incorporating external knowledge is crucial for knowledge-intensive tasks, such as question answering and fact checking. However, language models (LMs) may ignore relevant information that contradicts outdated parametric memory or be distracted by irrelevant contexts. While many context utilisation manipulation techniques (CMTs) have recently been proposed to alleviate these issues, few have seen systematic comparison. In this paper, we develop CUB (Context Utilisation Benchmark) – the first comprehensive benchmark designed to help diagnose CMTs under diverse noisy context conditions within retrieval-augmented generation (RAG). With this benchmark, we conduct the most extensive evaluation to date of seven state-of-the-art methods, representative of the main categories of CMTs, across three diverse datasets and tasks, applied to 11 LMs. Our findings expose critical gaps in current CMT evaluation practices, demonstrating the need for holistic testing. We reveal that most existing CMTs struggle to handle the full spectrum of context types encountered in real-world RAG scenarios. We also find that many CMTs display inflated performance on simple synthesised datasets, compared to more realistic datasets with naturally occurring samples."
+    },
+    {
+      "bid": "b002",
+      "kind": "text",
+      "section": "1 Introduction",
+      "page": 1,
+      "text": "Context utilisation is a key component of language models (LMs) used for retrieval-augmented generation (RAG), as the benefits of retrieving external information are only realised if the generative model makes adequate use of the retrieved information. While recent research has identified many benefits of augmenting LMs with retrieved information (Shuster et al., 2021; Hagström et al., 2023), it has also identified weaknesses of LMs used for RAG, of which many are associated with context"
+    },
+    {
+      "bid": "b003",
+      "kind": "caption",
+      "section": "1 Introduction",
+      "page": 1,
+      "text": "Figure 1: The Context Utilisation Benchmark. We evaluate a range of LMs under different CMTs on samples from NQ, DRUID and CounterFact for gold, conflicting and irrelevant contexts.",
+      "label": "Figure 1"
+    },
+    {
+      "bid": "b004",
+      "kind": "text",
+      "section": "1 Introduction",
+      "page": 1,
+      "text": "utilisation. For example, LMs can easily be distracted by irrelevant contexts (Shi et al., 2023) or ignore relevant contexts due to memory-context conflicts (Xu et al., 2024). The robustness of LMs to irrelevant contexts is important as information retrieval systems used for RAG are not guaranteed to always retrieve relevant information. Moreover, as information may be updated to conflict with the training data of the LM, the model should prioritise the most recently updated information."
+    },
+    {
+      "bid": "b005",
+      "kind": "text",
+      "section": "1 Introduction",
+      "page": 1,
+      "text": "As a consequence, many different methods for increasing or suppressing LM context utilisation, henceforth referred to as CMTs (Context utilisation Manipulation Techniques), have been proposed. The methods encompass a broad range of approaches, from different decoding methods (Shi et al., 2024; Kim et al., 2024) to fine-tuning methods (Li et al., 2023), prompting (Liu et al., 2023), multi-agent (Feng et al., 2024; Du et al., 2024), and"
+    },
+    {
+      "bid": "b006",
+      "kind": "text",
+      "section": "1 Introduction",
+      "page": 2,
+      "text": "mechanistic interventions (Ortu et al., 2024; Jin et al., 2024; Sun et al., 2025). Many of these CMTs are developed with distinct objectives in mind, often targeting a specific aspect of context utilisation – such as improving robustness to irrelevant contexts or enhancing faithfulness to conflicting information. While each method yields promising results in isolation, their evaluation is often limited to settings that closely match the method’s target objective, making it unclear whether these approaches will generalise or remain effective in more realistic RAG scenarios. To address this pressing evaluation gap, we develop the first comprehensive CMT benchmark to systematically test and compare different CMTs across datasets that represent the diversity of real-world domains and tasks (Figure 1). Our contributions are as follows: • We develop CUB (Context Utilisation Benchmark) – the first comprehensive benchmark designed to enable rigorous evaluation and comparison of CMTs under various noisy context conditions (§3). 1 CUB evaluates CMTs across gold, conflicting, and irrelevant contexts that capture key RAG challenges. • We conduct an extensive evaluation of CMTs, assessing seven state-of-the-art methods representative of the main categories of CMTs (§4) across our benchmark (§6). The study encompasses approximately 800 experimental data points, spanning 11 LMs, 7 CMTs, 3 datasets, and 3 different context types. We believe this is the most extensive evaluation of CMTs to date. • We provide insights into what CMT works best for different scenarios and identify critical areas for improvement. Our analysis reveals that existing CMTs face fundamental trade-offs – they struggle to optimise performance across all context types. This points to a need for nextgeneration CMTs that can robustly handle diverse context conditions."
+    },
+    {
+      "bid": "b007",
+      "kind": "text",
+      "section": "2 Related Work",
+      "page": 2,
+      "text": "Context-intensive datasets We consider two main categories of context-intensive datasets: 1) datasets representing knowledge-intensive tasks, i.e. tasks for which access to external context is crucial, and 2) datasets designed to diagnose model adaptability to external knowledge. Examples of datasets representative of knowledge-intensive"
+    },
+    {
+      "bid": "b008",
+      "kind": "text",
+      "section": "2 Related Work",
+      "page": 2,
+      "text": "1 Code and datasets available at https://github.com/ copenlu/cmt-benchmark"
+    },
+    {
+      "bid": "b009",
+      "kind": "text",
+      "section": "2 Related Work",
+      "page": 2,
+      "text": "tasks are Natural Questions (NQ), DRUID, the KILT datasets and PubMedQA (Kwiatkowski et al., 2019; Hagström et al., 2025a; Petroni et al., 2021; Jin et al., 2019). Examples of diagnostic datasets representative of the latter category are Counter- Fact and ConflictQA (Meng et al., 2022; Xie et al., 2024a), which contain synthesised queries based on fact triplets. In these datasets, contexts are synthesised to induce knowledge conflicts by promoting answers that conflict with the parametric memory of the studied LM. These diagnostic datasets have found widespread use for work on mechanistic interpretability and the evaluation of context utilisation (Meng et al., 2022; Geva et al., 2023; Ortu et al., 2024; Sun et al., 2025; Islam et al., 2026)."
+    },
+    {
+      "bid": "b010",
+      "kind": "text",
+      "section": "2 Related Work",
+      "page": 2,
+      "text": "Previous work has typically evaluated different CMTs on either of the dataset categories in isolation, creating a fragmented understanding of CMT effectiveness. CUB bridges this critical gap by incorporating datasets representative of both knowledge-intensive tasks and diagnostic datasets, enabling the first comprehensive evaluation of CMTs across truly diverse settings."
+    },
+    {
+      "bid": "b011",
+      "kind": "text",
+      "section": "2 Related Work",
+      "page": 2,
+      "text": "CMTs Many context utilisation manipulation techniques have recently been proposed. Existing CMTs can be categorised into one of four main groups based on intervention level, i.e. what aspect of the model they manipulate. 1) fine-tuning CMTs update model parameters to modify context utilisation. For example, fine-tuning on distracting contexts was found to yield improved robustness to distracting contexts (Li et al., 2023; Shen et al., 2024; Yoran et al., 2024). Fang et al. (2024) specifically focus on different types of retrieval noise likely to be encountered in real-world environments and develop a fine-tuning approach to handle these. 2) prompting techniques modify the input to the LM to improve context utilisation, representing minimally modified settings. 3) mechanistic interventions on the LM modify certain model components at inference time to alter context utilisation. Examples involve attention modification (Ortu et al., 2024; Jin et al., 2024) and SpARe interventions (Zhao et al., 2025). Lastly, 4) decoding methods involve a modified decoding approach, applied to the output logits, to manipulate context utilisation. Examples include context-aware contrastive decoding (Yuan et al., 2024; Kim et al., 2024; Shi et al., 2024; Wang et al., 2025; Zhao et al., 2024) and lookback lens decoding (Chuang et al., 2024)."
+    },
+    {
+      "bid": "b012",
+      "kind": "text",
+      "section": "2 Related Work",
+      "page": 2,
+      "text": "Thus far, the majority of recent CMTs have been"
+    },
+    {
+      "bid": "b013",
+      "kind": "text",
+      "section": "2 Related Work",
+      "page": 3,
+      "text": "developed with standard-length contexts in mind, since the long-context setting is associated with separate challenges and approaches. For example, Zhang et al. (2024b) propose a method to address the lost-in-the-middle challenge in long-context settings."
+    },
+    {
+      "bid": "b014",
+      "kind": "text",
+      "section": "2 Related Work",
+      "page": 3,
+      "text": "Despite significant progress in developing new CMTs, systematic evaluations remain scarce. Prior studies have largely assessed individual CMTs in isolation, likely due to the lack of a unified benchmark. In this paper, we address this gap by conducting the first comprehensive evaluation of seven representative CMTs designed for standard-length contexts across the four main categories of CMTs."
+    },
+    {
+      "bid": "b015",
+      "kind": "text",
+      "section": "2 Related Work",
+      "page": 3,
+      "text": "Benchmarks To our knowledge, there is not yet a benchmark specifically designed for CMTs, representing a significant research gap. The closest examples of existing benchmarks are RAG-Bench by Fang et al. (2024), KILT by Petroni et al. (2021) and AxBench by Wu et al. (2025). However, these serve different purposes: the first evaluates the retrieval-noise robustness of LMs, the second assesses performance of RAG systems as a whole, and the latter focuses on steering techniques for LMs, emphasising safety and reliability rather than context utilisation. CUB addresses this critical infrastructure gap by creating the first comprehensive and purpose-built benchmark specifically for the evaluation of CMTs, taking inspiration from existing benchmarks while addressing the unique challenges of CMT evaluation."
+    },
+    {
+      "bid": "b016",
+      "kind": "text",
+      "section": "3 CUB: A Context Utilisation Benchmark",
+      "page": 3,
+      "text": "Given a CMT, CUB is designed to systematically test the technique across different datasets, models and metrics, providing rigorous evaluation. To ensure fair and meaningful comparisons, CUB incorporates a carefully designed pre-defined method for hyperparameter search, eliminating potential bias in method comparisons."
+    },
+    {
+      "bid": "b017",
+      "kind": "text",
+      "section": "3.1 Language Models",
+      "page": 3,
+      "text": "CUB evaluates the sensitivity of CMTs across a carefully selected suite of 11 LMs to analyse how effectiveness varies by model family, scale, instruction-tuning, and deployment paradigm. GPT2-XL & Pythia 6.9B (Radford et al., 2019; Biderman et al., 2023) are included for compatibility and comparability with prior work on CMTs, as they remain frequently used models in model interpretability studies (Ortu et al., 2024; Jin"
+    },
+    {
+      "bid": "b018",
+      "kind": "text",
+      "section": "3.1 Language Models",
+      "page": 3,
+      "text": "Table 1\nDataset | Split #samples %Gold %Conflict. %Irrel.\nCounterFact dev | 198 | 33.3 | 33.3 | 33.3\ntest | 2,499 | 33.3 | 33.3 | 33.3\nNQ | dev | 198 | 33.3 | 33.3 | 33.3\ntest | 4,945 | 33.4 | 33.1 | 33.4\nDRUID | dev | 198 | 33.3 | 33.3 | 33.3\ntest | 4,302 | 43.5 | 56.1 | 0.4"
+    },
+    {
+      "bid": "b019",
+      "kind": "caption",
+      "section": "3.1 Language Models",
+      "page": 3,
+      "text": "Table 1: Statistics of the datasets that form CUB. ‘Conflict.’ and ‘Irrel.’ denote conflicting and irrelevant contexts, respectively.",
+      "label": "Table 1"
+    },
+    {
+      "bid": "b020",
+      "kind": "text",
+      "section": "3.1 Language Models",
+      "page": 3,
+      "text": "et al., 2024). Qwen 2.5 (1.5B, 7B, and 32B) (Yang et al., 2024) is chosen to systematically analyse the effects of scale. Both base and instruction-tuned variants are included for each size to capture the impact of instruction tuning on context utilisation. We also include the API-based models Cohere Command A (111B), 2 specialised for RAG, as well as GPT-4.1 mini and GPT-4.1, 3 which are popular baseline models. See Section B for experiments and evidence used to guide the model selection."
+    },
+    {
+      "bid": "b021",
+      "kind": "text",
+      "section": "3.2 Datasets",
+      "page": 3,
+      "text": "To systematically evaluate how CMTs respond to different types of contextual information, CUB evaluates each CMT across CounterFact, NQ and DRUID (see Table 1). The inclusion of these datasets is based on three key criteria that ensure comprehensive coverage: (i) diversity in task difficulty, (ii) diversity in realistic versus synthesised RAG scenarios, and (iii) high utilisation in related work, ensuring our findings connect to the broader literature. CounterFact represents a controlled causal language modeling task with carefully synthesised counterfactual contexts designed to conflict with model memory. NQ represents a popular and more realistic setup focused on RAG for opendomain QA of substantially greater difficulty, with contexts sampled from Wikipedia. DRUID is a cutting-edge dataset representing another critical RAG task – automated fact-checking – which requires reasoning over naturally occurring claims and evidence from the internet."
+    },
+    {
+      "bid": "b022",
+      "kind": "text",
+      "section": "3.2 Datasets",
+      "page": 3,
+      "text": "For each dataset, we curate samples representative of the three types of contexts that are fundamental to realistic RAG scenarios: 1) gold contexts that are relevant, 2) conflicting contexts that are relevant but always contradict the LM’s memory, and 3) irrelevant contexts that provide no information to solve the given question (Fang et al.,"
+    },
+    {
+      "bid": "b023",
+      "kind": "text",
+      "section": "3.2 Datasets",
+      "page": 3,
+      "text": "2 https://cohere.com/blog/command-a"
+    },
+    {
+      "bid": "b024",
+      "kind": "text",
+      "section": "3.2 Datasets",
+      "page": 3,
+      "text": "3 https://openai.com/index/gpt-4-1/"
+    },
+    {
+      "bid": "b025",
+      "kind": "text",
+      "section": "3.2 Datasets",
+      "page": 4,
+      "text": "2024). This approach ensures that CUB captures a wide spectrum of challenges to RAG in real-world deployments. Table 1 summarises the dataset statistics, with context lengths detailed in Figure 7. More details on the data and the collection process can be found below and in Section C."
+    },
+    {
+      "bid": "b026",
+      "kind": "text",
+      "section": "3.2 Datasets",
+      "page": 4,
+      "text": "CounterFact To construct a CounterFact dataset, we first identify base fact triplets (e.g., “Barack Obama - was born in - Hawaii.”) from LAMA (Petroni et al., 2019) that have been memorised by Pythia 6.9B, following the approach by Saynova et al. (2025). We base the CounterFact dataset on facts memorised by Pythia 6.9B to obtain a set of triplets likely to have been memorised by all CUB models, since LMs have been found to memorise more facts as they grow in size (Saynova et al., 2025). We confirm this in Section C; all CUB LMs are found to have memorised at least 70% of the underlying fact triplets. These memorised fact triplets serve as the gold contexts. Based on them, we also sample conflicting contexts (e.g., replacing “Hawaii” with “France”) following the approach of Meng et al. (2022). For the irrelevant contexts, we randomly sample fact triplets unrelated to the target query."
+    },
+    {
+      "bid": "b027",
+      "kind": "text",
+      "section": "3.2 Datasets",
+      "page": 4,
+      "text": "NQ The gold context samples are simply the original NQ samples. For the collection of samples with conflicting contexts, we use a substitution approach following Longpre et al. (2021). For the collection of samples with irrelevant contexts, we apply a LM re-ranker to identify the most relevant non-gold paragraph from the Wikipedia page in which the gold context was found. With this approach, we collect irrelevant adversarial contexts representative of real-world RAG scenarios."
+    },
+    {
+      "bid": "b028",
+      "kind": "text",
+      "section": "3.2 Datasets",
+      "page": 4,
+      "text": "DRUID The ⟨claim, evidence⟩ samples of DRUID have been manually annotated for stance of the evidence (supports, refutes, insufficient or irrelevant). We map stance to context type as described in Section C. Since DRUID represents a reasoning task, asking the model whether provided evidence supports the claim under consideration (True or False), or is insufficient (None), the output space for the samples is limited to three tokens."
+    },
+    {
+      "bid": "b029",
+      "kind": "text",
+      "section": "3.3 Metrics",
+      "page": 4,
+      "text": "Similarly to Jin et al. (2024) we use a binary score to measure context utilisation. We refer to it as the binary context utilisation (BCU) score and define it as follows. For relevant contexts (gold and con-"
+    },
+    {
+      "bid": "b030",
+      "kind": "text",
+      "section": "3.3 Metrics",
+      "page": 4,
+      "text": "Table 2\nTuning | Inference\nMethods | Objective | Level | Cost | Cost\nFine-tuning | Both | Fine-tuning | High | Low\nPrompting | Both | Prompt. | Low | Low\nMulti-agent | Both | Prompt. | None | High\nPH3 +context | Faith | Mech. | High | Low\nCOIECD | Faith | Decoding | Mid | Mid\nPH3 +memory | Robust | Mech. | High | Low\nACD | Robust | Decoding | None | Mid"
+    },
+    {
+      "bid": "b031",
+      "kind": "caption",
+      "section": "3.3 Metrics",
+      "page": 4,
+      "text": "Table 2: Comparison of CMTs by objective, intervention level, and cost. ‘Mech.’ denotes mechanistic interventions.",
+      "label": "Table 2"
+    },
+    {
+      "bid": "b032",
+      "kind": "text",
+      "section": "3.3 Metrics",
+      "page": 4,
+      "text": "flicting) the score is 1 if the LM prediction is the same as the token promoted by the context, t C , and 0 otherwise. For irrelevant contexts the score is 1 if the LM prediction is the same as the memory token, t M , (i.e. the prediction made by the model before any context has been introduced) and 0 otherwise. We report the averaged BCU score per context type. To assess the relative effectiveness of CMTs, we also report the net gain of each CMT, compared to when no CMT is applied, using BCU score (∆ = BCU CMT − BCU Regular ). We also consider continuous context utilisation, CCU, a more fine-grained metric that measures the change in outputted token probabilities as context is introduced, further described in Section D. Examples showcasing the behaviour of the BCU and CCU metrics can be found in the case-by-case-analysis in Section A."
+    },
+    {
+      "bid": "b033",
+      "kind": "text",
+      "section": "3.4 Hyperparameter Search",
+      "page": 4,
+      "text": "For CMTs requiring hyperparameter tuning, we use the validation set of each dataset to select values that maximise the average BCU across all context types, unless a method-specific tuning procedure is explicitly specified (see Section E). This ensures a fair comparison between CMTs."
+    },
+    {
+      "bid": "b034",
+      "kind": "text",
+      "section": "4 Context Utilisation Manipulation Techniques",
+      "page": 4,
+      "text": "We benchmark a comprehensive set of seven stateof-the-art CMTs on CUB, strategically selected to represent all major categories of CMTs and provide unprecedented coverage of the CMT landscape. Table 2 provides a detailed overview of the key characteristics of each CMT, including their primary objectives, intervention levels, and computational costs for both tuning and inference. All CMTs that are benchmarked have been developed for singleton standard-length context settings. We adaptively select the appropriate set of LMs for each CMT"
+    },
+    {
+      "bid": "b035",
+      "kind": "text",
+      "section": "4 Context Utilisation Manipulation Techniques",
+      "page": 5,
+      "text": "based on compatibility. As a baseline for comparison, we also evaluate regular LMs on identical inputs with no CMT applied (Regular), enabling direct assessment of CMT effectiveness."
+    },
+    {
+      "bid": "b036",
+      "kind": "text",
+      "section": "4 Context Utilisation Manipulation Techniques",
+      "page": 5,
+      "text": "Fine-tuning We adapt the approach of Li et al. (2023), which fine-tunes LMs to ensure the usage of relevant contexts (see Section F). It considers four different types of contexts: relevant, irrelevant, empty, and conflicting contexts."
+    },
+    {
+      "bid": "b037",
+      "kind": "text",
+      "section": "4 Context Utilisation Manipulation Techniques",
+      "page": 5,
+      "text": "Prompting We curate a set of 12 prompts for each evaluation dataset, tailoring prompt selection to each evaluated model’s characteristics. Each prompt set combines human expertise and AI generation: 6 prompts are curated by human experts following established methodologies (Jin et al., 2024), while 6 prompts are generated by advanced LLMs, 4 following established prompt engineering approaches (Wu et al., 2025)."
+    },
+    {
+      "bid": "b038",
+      "kind": "text",
+      "section": "4 Context Utilisation Manipulation Techniques",
+      "page": 5,
+      "text": "Multi-agent Inspired by LM agents and selfrefinement (Du et al., 2024; Feng et al., 2024; Madaan et al., 2023), which are widely adopted techniques in reasoning tasks, we decompose context utilisation into two components – relevance and context faithfulness – and assign each as a separate task to an individual LM agent (see Section G). We aim to examine whether LMs are capable of accurately evaluating context relevance and answer faithfulness, to subsequently self-correct themselves for improved faithfulness to relevant contexts."
+    },
+    {
+      "bid": "b039",
+      "kind": "text",
+      "section": "4 Context Utilisation Manipulation Techniques",
+      "page": 5,
+      "text": "Mechanistic interventions: PH3 We adopt the PH3 method by Jin et al. (2024) (see Section H). PH3 can be used in two different modes – suppressing context attention heads (PH3 +memory) or suppressing memory attention heads (PH3 +context)."
+    },
+    {
+      "bid": "b040",
+      "kind": "text",
+      "section": "4 Context Utilisation Manipulation Techniques",
+      "page": 5,
+      "text": "Context-aware contrastive decoding: ACD and COIECD Contrastive decoding approaches adjust the model’s output distribution based on two distributions: one for which only the query is given as input and one for which the context also is included. Among them, contextual informationentropy constraint decoding (COIECD; Yuan et al., 2024) is designed to detect the presence of knowledge conflicts and selectively resolve them, aiming to improve faithfulness to conflicting context without compromising performance when no conflict exists. In contrast, adaptive contrastive decoding"
+    },
+    {
+      "bid": "b041",
+      "kind": "text",
+      "section": "4 Context Utilisation Manipulation Techniques",
+      "page": 5,
+      "text": "4 Mainly by ChatGPT, but also by Microsoft Co-pilot."
+    },
+    {
+      "bid": "b042",
+      "kind": "text",
+      "section": "4 Context Utilisation Manipulation Techniques",
+      "page": 5,
+      "text": "(ACD; Kim et al., 2024) addresses the challenge of irrelevant context by using entropy-based weighting to adaptively ensemble parametric and contextual distributions. We test both on CUB to cover the nuance in decoding approaches."
+    },
+    {
+      "bid": "b043",
+      "kind": "text",
+      "section": "5 Features Impacting Context Utilisation",
+      "page": 5,
+      "text": "To deepen our understanding of the results on CUB, we complement the benchmark with a sophisticated analysis of features likely to impact context utilisation. Our goal is to uncover the fundamental factors that determine why certain CMTs and LMs achieve superior performance. We systematically investigate features at both model and input levels, providing unprecedented insights into the mechanisms underlying context utilisation."
+    },
+    {
+      "bid": "b044",
+      "kind": "text",
+      "section": "5.1 Model Features",
+      "page": 5,
+      "text": "By virtue of the unprecedented LM coverage in CUB, we can systematically measure multiple salient model features. We analyse model size, whether the model is instruction-tuned, and strength of model memory. To control for external confounders related to model family and implementation differences, we carefully measure correlations with model size and instruction-tuning exclusively across Qwen models. Strength of model memory is quantified as the softmaxed logits for the top token predicted by the LM when only the query is provided (without context)."
+    },
+    {
+      "bid": "b045",
+      "kind": "text",
+      "section": "5.2 Input Features",
+      "page": 5,
+      "text": "We measure multiple input characteristics found to impact context utilisation for humans and/or LMs (see Section I). By considering context length and Flesch reading ease score, we aim to measure whether the context is difficult to understand (Gao et al., 2024; Vladika and Matthes, 2023). Using distractor rate, we aim to measure whether the context contains distracting information (Shaier et al., 2024). With query-context overlap we also aim to measure query-context similarity (Wan et al., 2024). Lastly, we check the answer position (Liu et al., 2024) and if the evaluated LMs find the context relevant."
+    },
+    {
+      "bid": "b046",
+      "kind": "text",
+      "section": "5.3 Metric for Feature Impact",
+      "page": 5,
+      "text": "By virtue of the unified and controlled setup of CUB, we can systematically study correlation coefficients to investigate the impact of different input and model features with minimal risk of confounding factors. We employ Spearman’s ρ to measure"
+    },
+    {
+      "bid": "b047",
+      "kind": "caption",
+      "section": "5.3 Metric for Feature Impact",
+      "page": 6,
+      "text": "Figure 2: BCU scores for the evaluated context utilisation manipulation methods applied to the evaluated models and datasets. ‘Total’ denotes the averaged performance across all context types.",
+      "label": "Figure 2"
+    },
+    {
+      "bid": "b048",
+      "kind": "caption",
+      "section": "5.3 Metric for Feature Impact",
+      "page": 6,
+      "text": "Figure 3: Model-averaged relative performance (∆) of each CMT compared to Regular across datasets and context types. The horizontal bars represent the standard deviation.",
+      "label": "Figure 3"
+    },
+    {
+      "bid": "b049",
+      "kind": "text",
+      "section": "5.3 Metric for Feature Impact",
+      "page": 6,
+      "text": "the impact of features on context utilisation, proxied by BCU, providing robust statistical insights into the factors that drive CMT effectiveness."
+    },
+    {
+      "bid": "b050",
+      "kind": "text",
+      "section": "6 Main Results on CUB",
+      "page": 6,
+      "text": "The CUB results can be found in Figures 2 and 3; CCU scores together with additional results and analyses, qualitative as well as quantitative, can be found in Section A. We structure our analysis around a set of key findings about CMT effectiveness."
+    },
+    {
+      "bid": "b051",
+      "kind": "text",
+      "section": "6.1 Overall Trends",
+      "page": 6,
+      "text": "We first note that the BCU and CCU scores in Figures 2 and 4, respectively, support the same trends and focus the analysis on the BCU results."
+    },
+    {
+      "bid": "b052",
+      "kind": "text",
+      "section": "6.1 Overall Trends",
+      "page": 7,
+      "text": "Context utilisation scales with model size – but with surprising exceptions. From Figure 2, we observe that larger Regular LMs generally achieve"
+    },
+    {
+      "bid": "b053",
+      "kind": "text",
+      "section": "6.1 Overall Trends",
+      "page": 7,
+      "text": "superior performance across all context types for NQ and DRUID, following expected scaling laws. On NQ, the best performing Regular model is"
+    },
+    {
+      "bid": "b054",
+      "kind": "text",
+      "section": "6.1 Overall Trends",
+      "page": 7,
+      "text": "GPT-4.1, and on DRUID it is Command A. Remarkably, our results reveal that applying the right CMT to a smaller LM can achieve context utilisation performance on par with much larger regular LMs – for instance, Fine-tuning applied to Qwen 7B matches the performance of Regular Qwen"
+    },
+    {
+      "bid": "b055",
+      "kind": "text",
+      "section": "6.1 Overall Trends",
+      "page": 7,
+      "text": "32B on NQ. However, CounterFact reveals a striking counter-intuitive pattern: Regular model per-"
+    },
+    {
+      "bid": "b056",
+      "kind": "text",
+      "section": "6.1 Overall Trends",
+      "page": 7,
+      "text": "formance across all contexts generally decreases as model size increases. We hypothesise this unexpected phenomenon stems from two related factors. First, the atomic and sentence-level contexts in CounterFact contain relatively less rich contextual information compared to real-world contexts from NQ and DRUID. Second, larger LMs often exhibit a stronger belief in their parametric knowledge, making them more ‘stubborn’ when presented with conflicting information (Xie et al., 2024a). Consequently, the sparse context from CounterFact is often insufficient to overwrite the more deeply ingrained knowledge of larger models, leading to the observed performance decline."
+    },
+    {
+      "bid": "b057",
+      "kind": "text",
+      "section": "6.1 Overall Trends",
+      "page": 7,
+      "text": "Most CMTs exhibit inflated performance on conflicting CounterFact contexts. We observe a striking phenomenon: all LMs that do not already achieve perfect BCU scores on conflicting CounterFact contexts leap to a perfect score near 1.0 under Prompting, PH3 +context, and Fine-tuning."
+    },
+    {
+      "bid": "b058",
+      "kind": "text",
+      "section": "6.1 Overall Trends",
+      "page": 7,
+      "text": "However, these same CMTs fail to deliver comparable improvements on the more realistic NQ or DRUID datasets. These results expose a critical flaw in current evaluation practices – CMTs that appear highly effective in simplified settings may fail to generalise to real-world complexity. This finding demonstrates the essential need for holistic evaluation frameworks like CUB."
+    },
+    {
+      "bid": "b059",
+      "kind": "text",
+      "section": "6.2 CMT Comparison",
+      "page": 7,
+      "text": "We further assess whether the CMTs consistently outperform Regular across different context types. Figure 3 shows the average ∆ of each CMT, aggregated over all evaluated models. A value above zero indicates that the CMT yields a net improvement over Regular, whereas a negative value high-"
+    },
+    {
+      "bid": "b060",
+      "kind": "text",
+      "section": "6.2 CMT Comparison",
+      "page": 7,
+      "text": "lights cases where the CMT degrades performance."
+    },
+    {
+      "bid": "b061",
+      "kind": "text",
+      "section": "6.2 CMT Comparison",
+      "page": 7,
+      "text": "We uncover a fundamental trade-off between sensitivity to relevant contexts versus robustness to irrelevant contexts. Our analysis reveals a striking pattern: each CMT exhibits inherent tradeoffs across context types, with overall ∆ values (Total) converging to near zero across NQ and DRUID. This convergence exposes that no single CMT emerges as universally superior. For instance, PH3 +context demonstrates consistent improvements over Regular in conflicting contexts, but"
+    },
+    {
+      "bid": "b062",
+      "kind": "text",
+      "section": "6.2 CMT Comparison",
+      "page": 7,
+      "text": "significantly underperforms when applied to irrelevant contexts. Conversely, ACD, while effectively"
+    },
+    {
+      "bid": "b063",
+      "kind": "text",
+      "section": "6.2 CMT Comparison",
+      "page": 7,
+      "text": "handling irrelevant contexts, shows degraded performance in conflicting context scenarios."
+    },
+    {
+      "bid": "b064",
+      "kind": "text",
+      "section": "6.2 CMT Comparison",
+      "page": 7,
+      "text": "In realistic RAG scenarios, the type of context provided to the LM cannot be predicted in advance. Therefore, the ideal CMT must perform optimally across all context types. Our comprehensive evaluation reveals that while we have identified CMTs that excel with either relevant or irrelevant contexts in isolation, no existing CMT can robustly handle both relevant and irrelevant contexts simultaneously. This represents a fundamental gap in current CMT capabilities that needs to be addressed."
+    },
+    {
+      "bid": "b065",
+      "kind": "text",
+      "section": "6.2 CMT Comparison",
+      "page": 7,
+      "text": "Meanwhile, prompting-based CMTs, such as Prompting and Multi-agent, demonstrate re-"
+    },
+    {
+      "bid": "b066",
+      "kind": "text",
+      "section": "6.2 CMT Comparison",
+      "page": 7,
+      "text": "markably stable performance across context types, avoiding the dramatic drops observed with other CMTs. Compared to more complex CMTs, they offer this robustness with lower optimisation and implementation costs, making them attractive for practical deployment. Multi-agent shows particu-"
+    },
+    {
+      "bid": "b067",
+      "kind": "text",
+      "section": "6.2 CMT Comparison",
+      "page": 7,
+      "text": "larly promising results with clear gains in irrelevant contexts, though its efficacy remains limited in gold and conflicting settings. This pattern suggests that while LMs demonstrate competence in identifying irrelevant contexts, they face fundamental limitations in effectively utilising relevant information."
+    },
+    {
+      "bid": "b068",
+      "kind": "text",
+      "section": "6.3 Trade-off Analysis via Pareto Frontiers",
+      "page": 7,
+      "text": "Building upon the general trends established in Section 6.1, we analyse the fundamental trade-off between faithfulness (Avg(BCU Gold , BCU Conflicting )) and robustness (BCU Irrelevant ) through Pareto frontier analysis across various LMs and CMTs. This analysis enables the identification of (LM, CMT) configurations that achieve an optimal balance between the two metrics, specifically highlighting pairs where performance in one dimension cannot be improved without compromising the other."
+    },
+    {
+      "bid": "b069",
+      "kind": "text",
+      "section": "6.3 Trade-off Analysis via Pareto Frontiers",
+      "page": 7,
+      "text": "As illustrated in Table 3, optimal performance is"
+    },
+    {
+      "bid": "b070",
+      "kind": "text",
+      "section": "6.3 Trade-off Analysis via Pareto Frontiers",
+      "page": 8,
+      "text": "Table 3\nFaithfulness | Robustness\nCounterFact\n(Qwen 32B, Prompting) | 100.0 | 80.67\n(Pythia, Prompting) | 99.82 | 86.07\n(Pythia, Fine-tuning) | 82.53 | 89.44\n(Pythia, Regular) | 78.27 | 91.48\n(Qwen 1.5B-I, Multi-agent) | 61.64 | 99.88\n(Qwen 32B-I, Multi-agent) | 60.32 | 100.0\nNQ\n(Qwen 32B, Fine-tuning) | 74.22 | 46.28\n(Qwen 32B-I, ACD) | 67.66 | 57.35\n(Qwen 32B, ACD) | 65.88 | 57.59\n(Qwen 7B-I, Multi-agent) | 59.14 | 73.32\nDRUID\n(Qwen 32B-I, Multi-agent) | 74.34 | 94.12\n(Qwen 1.5B, COIECD) | 46.33 | 100.0"
+    },
+    {
+      "bid": "b071",
+      "kind": "caption",
+      "section": "6.3 Trade-off Analysis via Pareto Frontiers",
+      "page": 8,
+      "text": "Table 3: Results of the Pareto frontier analysis. LM- CMT pairs are sorted by faithfulness score. Best scores are highlighted in bold.",
+      "label": "Table 3"
+    },
+    {
+      "bid": "b072",
+      "kind": "text",
+      "section": "6.3 Trade-off Analysis via Pareto Frontiers",
+      "page": 8,
+      "text": "highly sensitive to both dataset characteristics and model capacity. Specifically, prompting with largescale LMs (e.g., Qwen 32B) consistently defines the high faithfulness region of the frontier. Conversely, the Multi-agent approach emerges as the"
+    },
+    {
+      "bid": "b073",
+      "kind": "text",
+      "section": "6.3 Trade-off Analysis via Pareto Frontiers",
+      "page": 8,
+      "text": "most robust CMT configuration, frequently anchoring the high-robustness end of the spectrum across all evaluated datasets. It is observed, however, that the efficacy of the Multi-agent approach is intrin-"
+    },
+    {
+      "bid": "b074",
+      "kind": "text",
+      "section": "6.3 Trade-off Analysis via Pareto Frontiers",
+      "page": 8,
+      "text": "sically linked to the underlying LM’s reasoning and instruction-following capabilities."
+    },
+    {
+      "bid": "b075",
+      "kind": "text",
+      "section": "6.3 Trade-off Analysis via Pareto Frontiers",
+      "page": 8,
+      "text": "Intermediate trade-offs are often provided by fine-tuning and decoding approaches (ACD and COIECD), which offer a balance between the two"
+    },
+    {
+      "bid": "b076",
+      "kind": "text",
+      "section": "6.3 Trade-off Analysis via Pareto Frontiers",
+      "page": 8,
+      "text": "metrics depending on the specific dataset. These results confirm that no single CMT universally dominates across all datasets and metrics. Instead, the selection of an optimal (LM, CMT) pair must be guided by the specific faithfulness-robustness priorities dictated by the target application."
+    },
+    {
+      "bid": "b077",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 8,
+      "text": "Tables 4 and 5 present Spearman’s ρ between BCU and the features described in Section 5."
+    },
+    {
+      "bid": "b078",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 8,
+      "text": "Larger LMs perform better on NQ and DRUID. Corroborating our findings in Section 6.1, we observe a positive correlation with model size (ρ ≈ 0.3) on DRUID gold contexts. Multi-agent"
+    },
+    {
+      "bid": "b079",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 8,
+      "text": "also works significantly better with bigger LMs on DRUID gold contexts (ρ = 0.42). In addition, we"
+    },
+    {
+      "bid": "b080",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 8,
+      "text": "Table 4\nDataset | Context | CMT | Corr.\nModel size\nDRUID | Gold | Multi-agent | 0.42\nDRUID | Gold | ACD | 0.41\nNQ | Gold | PH3 +memory | 0.37\nDRUID | Gold | Regular | 0.36\nDRUID | Gold | Prompting | 0.36\nNQ | Conflicting | PH3 +memory | 0.33\nNQ | Gold | Regular | 0.20\nNQ | Irrelevant | Regular | 0.14\nNQ | Conflicting | Regular | 0.09\nCounterFact | Gold | Regular | 0.04\nCounterFact | Irrelevant | Regular | 0.02\nCounterFact | Conflicting | Regular | -0.01\nDRUID | Conflicting | Regular | -0.08\nDRUID | Irrelevant | Regular | -0.20\nDRUID | Irrelevant | PH3 +memory | -0.33\nCounterFact | Conflicting | Fine-tuning | -0.33\nDRUID | Irrelevant | COIECD | -0.44\nInstruct tuned\nDRUID | Conflicting | PH3 +memory | 0.77\nDRUID | Irrelevant | PH3 +context | 0.65\nDRUID | Conflicting | ACD | 0.54\nDRUID | Conflicting | Prompting | 0.46\nDRUID | Conflicting | Regular | 0.40\nDRUID | Conflicting | COIECD | 0.34\nDRUID | Irrelevant | Regular | 0.29\nNQ | Gold | Regular | 0.13\nCounterFact | Irrelevant | Regular | 0.12\nNQ | Irrelevant | Regular | 0.06\nNQ | Conflicting | Regular | 0.05\nCounterFact | Gold | Regular | 0.01\nDRUID | Gold | Regular | -0.19\nCounterFact | Conflicting | Regular | -0.36\nDRUID | Gold | ACD | -0.38\nCounterFact | Conflicting | PH3 +context | -0.43\nDRUID | Gold | PH3 +memory | -0.72\nStrength of memory\nDRUID | Conflicting | PH3 +memory | 0.54\nNQ | Irrelevant | Fine-tuning | 0.47\nNQ | Irrelevant | ACD | 0.39\nCounterFact | Irrelevant | Fine-tuning | 0.39\nNQ | Irrelevant | Prompting | 0.39\nNQ | Irrelevant | COIECD | 0.38\nDRUID | Conflicting | ACD | 0.37\nNQ | Irrelevant | Regular | 0.37\nCounterFact | Irrelevant | Regular | 0.35\nDRUID | Conflicting | Prompting | 0.34\nCounterFact | Irrelevant | ACD | 0.32\nCounterFact | Irrelevant | PH3 +memory | 0.31\nCounterFact | Irrelevant | COIECD | 0.30\nDRUID | Conflicting | Regular | 0.26\nNQ | Gold | Regular | 0.18\nDRUID | Irrelevant | Regular | 0.15\nNQ | Conflicting | Regular | 0.09\nCounterFact | Gold | Regular | 0.04\nDRUID | Gold | Regular | 0.02\nCounterFact | Conflicting | ACD | -0.31\nCounterFact | Conflicting | COIECD | -0.42\nDRUID | Gold | PH3 +memory | -0.43\nCounterFact | Conflicting | Regular | -0.44"
+    },
+    {
+      "bid": "b081",
+      "kind": "caption",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 8,
+      "text": "Table 4: Spearman’s ρ between BCU and model features. Correlation values for Regular or with an absolute value above 0.3 are shown. Correlation values with an absolute value below 0.3 are marked in gray. Significant correlation values (p-value < 0.05) are marked in bold. Results are measured across models.",
+      "label": "Table 4"
+    },
+    {
+      "bid": "b082",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 8,
+      "text": "observe a positive correlation with model size on NQ gold contexts (ρ ∈ [0.20, 0.37])."
+    },
+    {
+      "bid": "b083",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 8,
+      "text": "Instruction-tuning is beneficial for conflicting and irrelevant DRUID contexts. We note how instruction tuning generally correlates with im-"
+    },
+    {
+      "bid": "b084",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "Table 5\nDataset | Context | CMT | Corr.\nContext length\nCounterFact | Conflicting | Regular | 0.05\nCounterFact | Irrelevant | Regular | 0.03\nCounterFact | Gold | Regular | 0.02\nDRUID | Conflicting | Regular | -0.01\nNQ | Irrelevant | Regular | -0.05\nDRUID | Irrelevant | Regular | -0.05\nDRUID | Gold | Regular | -0.08\nNQ | Gold | Regular | -0.20\nNQ | Conflicting | Regular | -0.21\nDRUID | Irrelevant | Multi-agent | -0.32\nQuery-context overlap\nDRUID | Irrelevant | Regular | 0.03\nDRUID | Gold | Regular | 0.01\nNQ | Gold | Regular | -0.08\nNQ | Conflicting | Regular | -0.08\nNQ | Irrelevant | Regular | -0.10\nDRUID | Conflicting | Regular | -0.13\nDistractor rate\nCounterFact | Gold | Regular | 0.02\nNQ | Gold | Regular | -0.15\nNQ | Conflicting | Regular | -0.16\nCounterFact | Conflicting | Regular | -0.19\nCounterFact | Conflicting | ACD | -0.34\nCounterFact | Conflicting | Multi-agent | -0.36\nRelevance judgement\nCounterFact | Conflicting | Multi-agent | 0.41\nCounterFact | Conflicting | Regular | 0.15\nNQ | Irrelevant | Regular | 0.11\nNQ | Gold | Regular | 0.04\nDRUID | Irrelevant | Regular | 0.04\nDRUID | Gold | Regular | 0.03\nNQ | Conflicting | Regular | 0.02\nCounterFact | Irrelevant | Regular | 0.01\nCounterFact | Gold | Regular | -0.00\nDRUID | Conflicting | Regular | -0.15\nNQ | Irrelevant | Multi-agent | -0.33\nDRUID | Irrelevant | Multi-agent | -0.48"
+    },
+    {
+      "bid": "b085",
+      "kind": "caption",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "Table 5: Spearman’s ρ between BCU and different input aspects. Correlation vallues for Regular or with an absolute value above 0.3 are shown. Correlation values with an absolute value below 0.3 are marked in gray. Significant correlation values (p-value < 0.05) are marked in bold. Results are measured across models.",
+      "label": "Table 5"
+    },
+    {
+      "bid": "b086",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "proved performance on conflicting and irrelevant DRUID contexts (ρ ∈ [0.29, 0.77]). The conflicting DRUID contexts frequently require the LM to abstain (i.e. respond with a ‘None’) when presented with insufficient contexts – instruction-tuned models are likely more adept at this."
+    },
+    {
+      "bid": "b087",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "Conversely, instruction-tuning is clearly detrimental for conflicting CounterFact contexts (ρ ≤ −0.36), potentially because this makes the LMs more critical of unreliable information, as opposed to performing pure causal language modelling."
+    },
+    {
+      "bid": "b088",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "A strong model memory corresponds to high performance on irrelevant contexts from NQ and CounterFact. We observe high correlations (ρ ≈ 0.36) between memory strength and robustness to irrelevant contexts for Regular on Coun-"
+    },
+    {
+      "bid": "b089",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "terFact and NQ. These correlations increase when"
+    },
+    {
+      "bid": "b090",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "Fine-tuning, ACD or Prompting is applied. Fur-"
+    },
+    {
+      "bid": "b091",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "thermore, we observe for CounterFact how strong Regular model memory correlates with low performance on conflicting contexts (ρ = −0.44). This is also supported by previous works, which have shown how LMs are resistant to synthesised contexts that contradict the internal model memory (Longpre et al., 2021; Xie et al., 2024a)."
+    },
+    {
+      "bid": "b092",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "Answer position matters little for context utilisation. We measure low correlation values (below 0.3) across all settings for answer position in the context and Flesch reading ease score, and have thus omitted them in Table 5. Previous work has already found the Flesch reading ease score to show low correlations with LM context utilisation; our work further supports this finding (Hagström et al., 2025a). Liu et al. (2024) found the answer position impactful for the utilisation of long contexts. CUB does not contain equally long contexts, which potentially explains why we do not see the same impact of answer position."
+    },
+    {
+      "bid": "b093",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "Context utilisation on gold NQ contexts is degraded on long contexts with high distractor rates. We measure weak negative correlations with context length (ρ = −0.20) and distractor rate (ρ = −0.15) with respect to Regular performance"
+    },
+    {
+      "bid": "b094",
+      "kind": "text",
+      "section": "6.4 Impact of Model and Input Features",
+      "page": 9,
+      "text": "on gold NQ contexts. This is expected – long gold contexts or contexts with a high rate of distractors should be more difficult to process and utilise. We hypothesise the fairly low correlation levels are a consequence of each feature alone not being sufficiently predictive of model performance."
+    },
+    {
+      "bid": "b095",
+      "kind": "text",
+      "section": "7 Conclusion",
+      "page": 9,
+      "text": "We present CUB, the first comprehensive benchmark for systematically evaluating CMTs across diverse contexts, datasets, and model architectures. Using CUB, we conduct the most extensive comparison to date of seven representative CMTs, revealing a core trade-off between robustness to irrelevant context and effective use of relevant information. Our analysis shows that model characteristics play a dominant role in context utilisation, while input features alone are weak predictors. Crucially, we uncover major flaws in current evaluation practices – many CMTs perform well on synthetic datasets but falter in more realistic settings. These findings underscore the need for holistic evaluation frameworks and set a new standard for developing CMTs in real-world RAG environments."
+    }
+  ]
+}
