@@ -1,0 +1,1956 @@
+{
+  "paper_id": "24",
+  "title": "Does Reinforcement Fine-Tuning Improve Generalization of LLM Agents? An Empirical Study",
+  "blocks": [
+    {
+      "bid": "b001",
+      "kind": "text",
+      "section": "Front matter",
+      "page": 1,
+      "text": "Does Reinforcement Fine-Tuning Improve Generalization of LLM Agents? An Empirical Study"
+    },
+    {
+      "bid": "b002",
+      "kind": "text",
+      "section": "Front matter",
+      "page": 1,
+      "text": "Zhiheng Xi * 1 Xin Guo * 1 Jiaqi Liu 1 Jiazheng Zhang 1 Yutao Fan 2 Zhihao Zhang 1 Shichun Liu 1 Mingxu Chai 1 Xiaowei Shi 3 Yitao Zhai 3 Xunliang Cai 3 Tao Gui 1 4 Qi Zhang 1 Xuanjing Huang 1"
+    },
+    {
+      "bid": "b003",
+      "kind": "heading",
+      "section": "Abstract",
+      "page": 1,
+      "text": "Abstract"
+    },
+    {
+      "bid": "b004",
+      "kind": "text",
+      "section": "Abstract",
+      "page": 1,
+      "text": "Reinforcement fine-tuning (RFT) has shown promise for training LLM agents to perform multiturn decision-making based on environment feedback. However, most existing evaluations remain largely in-domain—training and testing are conducted in the same environment or even on the same tasks. In real-worlddeployment, agents may operate in unseen environments with different background knowledge, observation spaces, and action interfaces. To characterize the generalization profile of RFT under such shifts, we conduct a systematic study along three axes: (1) withinenvironment generalization across task difficulty, (2) cross-environment transfer to unseen environments, and (3) sequential multi-environment training to quantify transfer and forgetting. Our results show that RFT generalizes well across task difficulty within an environment, but exhibits weaker transfer to unseen environments, which correlates with shifts in both semantic priors and observation/action interfaces. In contrast, sequential training yields promising downstream gains with minimal upstream forgetting, and mixture training across environments improves the overall balance. We further provide detailed analyses and deeper insights, and hope our work helps the community develop and deploy generalizable LLM agents."
+    },
+    {
+      "bid": "b005",
+      "kind": "heading",
+      "section": "1. Introduction",
+      "page": 1,
+      "text": "1. Introduction"
+    },
+    {
+      "bid": "b006",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": 1,
+      "text": "Reinforcement fine-tuning (RFT) has emerged as a promising post-training paradigm for improving large language"
+    },
+    {
+      "bid": "b007",
+      "kind": "other",
+      "section": "Publication details",
+      "page": 1,
+      "text": "*"
+    },
+    {
+      "bid": "b008",
+      "kind": "other",
+      "section": "Publication details",
+      "page": 1,
+      "text": "1"
+    },
+    {
+      "bid": "b009",
+      "kind": "other",
+      "section": "Publication details",
+      "page": 1,
+      "text": "Equal contribution College of Computer Science and Artificial Intelligence, Fudan University, Shanghai, China 2 Shanghai Artificial Intelligence Laboratory, Shanghai, China 3 Meituan, Beijing, China 4 Shanghai Innovation Institute, Shanghai, China. Correspondence to: Tao Gui <tgui@fudan.edu.cn>."
+    },
+    {
+      "bid": "b010",
+      "kind": "other",
+      "section": "Publication details",
+      "page": 1,
+      "text": "Proceedings of the 43 rd International Conference on Machine Learning, Seoul, South Korea. PMLR 306, 2026. Copyright 2026 by the author(s)."
+    },
+    {
+      "bid": "b011",
+      "kind": "other",
+      "section": "1 Introduction",
+      "page": 1,
+      "text": "Figure 1\nAxis 1: Intra-Environment Generalization\n\n\n\n\n      Train: Easy Task                     Test: Hard Task\n\n             Axis 2: Inter-Environment Generalization\n                     AlfWorld                            WebShop\n\n\n\n\n      Train: Seen Env                     Test: Unseen Env\n\n                Axis 3: Multi-Environment Training\n                            𝑎                     𝑎\n\n                             𝑜                    𝑜\nEnv1 Env2 Env3 Env4\n Sequential Reinforcement Fine-tuning   Mix Reinforcement Fine-tuning",
+      "label": "Figure 1"
+    },
+    {
+      "bid": "b012",
+      "kind": "caption",
+      "section": "1 Introduction",
+      "page": 1,
+      "text": "Figure 1. An overview of three axes we study.",
+      "label": "Figure 1"
+    },
+    {
+      "bid": "b013",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": 1,
+      "text": "model (LLM) agents on complex interactive tasks such as web navigation and software engineering (Zhou et al., 2023; Deng et al., 2023; He et al., 2024; Jimenez et al., 2023; Zan et al., 2025; Merrill et al., 2026). In RFT, an agent is trained to make a sequence of intelligent decisions that maximize task-specific objectives based on environment feedback (Xi et al., 2025c; Mai et al., 2025). By optimizing for longhorizon outcomes, RFT is often associated with stronger agentic behaviors such as instruction following (Ouyang et al., 2022a; Bai et al., 2022b), planning (Yao et al., 2022b; Shinn et al., 2023), reasoning (Lightman et al., 2023; Uesato et al., 2022), and tool use (Li et al., 2025b; 2023)."
+    },
+    {
+      "bid": "b014",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": 1,
+      "text": "Despite rapid progress, most empirical evidence for RFT focuses on in-domain evaluation, where training and testing are conducted within the same environment—and often even on closely overlapping tasks (Zhou et al., 2023; Liu et al., 2023). In real-world deployment, however, agents frequently encounter unseen environments that differ not only in task instances, but also in background knowledge, observation spaces, and action interfaces (Ruan et al., 2023; Xi et al., 2025a). Such shifts can fundamentally reshape"
+    },
+    {
+      "bid": "b015",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": 2,
+      "text": "the interaction dynamics faced by agents, including which observations are informative, what actions are feasible, and how failures can be corrected. This raises a practical and important research question: do the improvements brought by RFT generalize beyond the training distribution?"
+    },
+    {
+      "bid": "b016",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": 2,
+      "text": "To bridge this gap, we conduct a systematic study to explore how RFT impacts the generalization and transferability of LLM agents across three axes (Figure 1). First, we investigate task-level generalization under the same environment by reviewing varying difficulty performance when RFT on a specific subset of tasks (Section 4); Second, we examine environment-level generalization to assess whether RFT maintains efficacy in unseen environments, where agents must navigate shifts in background knowledge alongside changes in observation and action spaces (Section 5). Third, we analyze sequential training across environments to characterize the dynamics of transfer and forgetting, comparing this approach against joint training on environmental mixtures (Section 6). Together, these three axes provide a comprehensive, systematic framework for understanding RFT-driven generalization and transfer in LLM agents."
+    },
+    {
+      "bid": "b017",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": 2,
+      "text": "Our analysis covers five agentic environments that vary in background and core properties, as shown in Table 1 and Table 4. We highlight several key findings: (1) Intraenvironment generalization, within a consistent environment, RFT-trained agents exhibit significant generalization, and easy-to-hard curriculum learning further boosts performance gains. (2) Inter-environment sensitivity, while RFT enhances agentic capabilities, its generality to unseen environments exhibits fluctuations. Our analysis reveals that this across-environment generalization is sensitive to the required prior knowledge, observation spaces, and action spaces. (3) Multi-environment training. Employing multi-environment training strategies substantially enhances generalization: sequential RFT enables effective transfer to new environments while maintaining performance on upstream ones, and mix RFT across multiple environments achieves consistently strong results overall. We further provide insights that shed light on the mechanisms underlying these behaviors. Overall, we hope these findings inform the development of more generalizable LLM agents and their practical deployment in real-world settings."
+    },
+    {
+      "bid": "b018",
+      "kind": "heading",
+      "section": "2. Related Work",
+      "page": 2,
+      "text": "2. Related Work"
+    },
+    {
+      "bid": "b019",
+      "kind": "heading",
+      "section": "2.1. RL for LLM Agents",
+      "page": 2,
+      "text": "2.1. RL for LLM Agents"
+    },
+    {
+      "bid": "b020",
+      "kind": "text",
+      "section": "2.1. RL for LLM Agents",
+      "page": 2,
+      "text": "Reinforcement learning (RL) has been widely adopted in LLM training, with paradigms such as reinforcement learning from human feedback (RLHF) (Christiano et al., 2017; Ouyang et al., 2022b; Bai et al., 2022a) and reinforcement learning from verifiable rewards (RLVR) (Schulman et al., 2017; Rafailov et al., 2023; DeepSeek-AI, 2025) demon-"
+    },
+    {
+      "bid": "b021",
+      "kind": "caption",
+      "section": "3.2 Experimental Settings",
+      "page": 2,
+      "text": "Table 1. Characteristics of each environment we study. The columns “DEN.”, “VAL.”, “ACT.”, “KNWL.” and “STR.” indicate whether the rewards are dense, action validation is strict, valid action lists are provided per step, world knowledge is required, and observations are structured, respectively. The environments vary along these dimensions.",
+      "label": "Table 1"
+    },
+    {
+      "bid": "b022",
+      "kind": "table",
+      "section": "3.2 Experimental Settings",
+      "page": 2,
+      "text": "Table 1\nEnvironment    Types      DEN.   VAL.   ACT.   KNWL.   STR.\n WebShop        Web        ✔      ✗      ✗      ✔       ✔\n SearchQA      Search      ✗      ✔      ✗      ✔       ✔\n TextCraft      Game       ✗      ✔      ✗      ✗       ✗\n AlfWorld     Household    ✗      ✔      ✗      ✗       ✗\n  BabyAI      Embodied     ✔      ✗      ✔      ✗       ✗",
+      "label": "Table 1"
+    },
+    {
+      "bid": "b023",
+      "kind": "text",
+      "section": "2.1. RL for LLM Agents",
+      "page": 2,
+      "text": "strating strong effectiveness in improving instruction following, reasoning accuracy, and behavioral alignment (Mu et al., 2024; Guo et al., 2025; Ren et al., 2025). Building upon these advances, recent work has extended reinforcement learning to LLM agents to enhance multi-step decision making (Zhai et al., 2024; 2025; Wang et al., 2025a), long-horizon planning (Song et al., 2024a; Xi et al., 2025c; Wang et al., 2025b), and interaction with external environments (Tan et al., 2024; Feng et al., 2024; Chen et al., 2025b). Across diverse agent settings, RL has been shown to strengthen agents’ abilities to decompose complex tasks, coordinate reasoning with action , and adapt policies through environment feedback (Tian et al., 2024), enabling more effective information gathering (Zhang et al., 2025c; Ramrakhya et al., 2025; Jin et al., 2025), iterative self-correction (Kumar et al., 2025; Ma et al., 2025; Zeng et al., 2025a), and tool utilization (Zeng et al., 2025b; Feng et al., 2025; Li et al., 2025a). Despite these successes, most RL-based agent methods are evaluated primarily under in-domain settings with similar task distributions and interfaces, leaving open the question of how well such learned decision-making policies generalize across tasks or transfer to unseen environments."
+    },
+    {
+      "bid": "b024",
+      "kind": "heading",
+      "section": "2.2. Generalization and Forgetting by Post-training",
+      "page": 2,
+      "text": "2.2. Generalization and Forgetting by Post-training"
+    },
+    {
+      "bid": "b025",
+      "kind": "text",
+      "section": "2.2. Generalization and Forgetting by Post-training",
+      "page": 2,
+      "text": "Recent work has examined how post-training strategies affect the generalization and forgetting behaviors of LLMs (Zhao et al., 2024; Zhang et al., 2025d; Tu et al., 2025). Supervised fine-tuning (SFT) is effective for improving in-distribution performance but often leads to overspecialization and degradation of general capabilities due to representation and distributional drift (Kumar et al., 2022; Luo et al., 2023; Kotha et al., 2024; Wang et al., 2024). In contrast, RL, particularly RLVR, tends to better preserve pre-trained representations by optimizing trajectory-level objectives rather than directly fitting target distributions, enabling more robust transfer across tasks and domains (Huan et al., 2025; Chen et al., 2025a; Cheng et al., 2025; Chu et al., 2025). However, RL can also induce negative interference and winner-take-all dynamics, reducing behavioral cover-"
+    },
+    {
+      "bid": "b026",
+      "kind": "text",
+      "section": "2.2. Generalization and Forgetting by Post-training",
+      "page": 3,
+      "text": "age and leading to reasoning boundary shrinkage (Nguyen et al., 2025; Hu et al., 2025; Sun et al., 2025). Notably, most existing studies focus on static and single-turn LLM tasks, whereas we extend the study of post-training generalization and forgetting to multi-turn LLM agents and systematically evaluate these effects across different environments with distinct observation and action spaces."
+    },
+    {
+      "bid": "b027",
+      "kind": "heading",
+      "section": "3. Preliminaries",
+      "page": 3,
+      "text": "3. Preliminaries"
+    },
+    {
+      "bid": "b028",
+      "kind": "heading",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "3.1. Preliminaries"
+    },
+    {
+      "bid": "b029",
+      "kind": "text",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "Task Formulation. We follow the ReAct interaction paradigm (Yao et al., 2022b) to formulate a multi-turn decision-making task. The task can be represented by the tuple (U, S, A, O, T , R). Here, U denotes the instruction space, S is the state space, A is the action space, and O represents the observation space. The function T : S × A → S denotes the deterministic state transition function, and R : U × S → R is the reward function."
+    },
+    {
+      "bid": "b030",
+      "kind": "text",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "Given a task instruction u ∈ U, the agent operates based on a policy π θ (an LLM parameterized by θ). In each interaction step t, the state s t consists all previous dialogues and their resulting observations, i.e., s t = (a 0 , o 0 , . . . , a t−1 , o t−1 ). The agent generates an action a t ∼ π θ ( · | u, s t ). The action a t includes an internal reasoning trace and a interaction to the environment. The agent then receives an observation o k ∈ O from the environment. This interaction loop continues until the tesk is completed or the maximum number of turns is reached, resulting in a complete trajectory:"
+    },
+    {
+      "bid": "b031",
+      "kind": "text",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "τ = {u, (a₀, o₀), (a₁, o₁), …, (a_T, o_T)}",
+      "label": "Equation 1"
+    },
+    {
+      "bid": "b032",
+      "kind": "text",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "The environment provides a terminal reward R(τ ) ∈ [0, 1] upon task completion."
+    },
+    {
+      "bid": "b033",
+      "kind": "text",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "Policy Gradient. In RL, our objective is to optimize the policy parameters θ to maximize the expected cumulative reward over all possible trajectories for the given task (Sutton et al., 1998):"
+    },
+    {
+      "bid": "b034",
+      "kind": "text",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "max_θ J(θ) = E_{τ∼π_θ}[R(τ)]",
+      "label": "Equation 2"
+    },
+    {
+      "bid": "b035",
+      "kind": "text",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "To optimize the objective function J(θ), we utilize policy gradient methods (Sutton et al., 1999). Unlike value-based methods that approximate a value function, policy gradient methods directly search the policy parameter space. The core idea is to perform gradient ascent to update θ, increasing the probability of trajectories that yield high rewards. The vanilla policy gradient is formulated as:"
+    },
+    {
+      "bid": "b036",
+      "kind": "text",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "∇_θ J(θ) = E_{τ∼π_θ}[R(τ) ∑_{t=0}^T ∇_θ log π_θ(a_t | s_t)]",
+      "label": "Equation 3"
+    },
+    {
+      "bid": "b037",
+      "kind": "text",
+      "section": "3.1. Preliminaries",
+      "page": 3,
+      "text": "Based on this gradient estimation, the parameters are updated via θ new = θ old + α∇ θ J(θ), where α is the learning rate. However, standard policy gradient methods often suffer from high variance, leading to unstable training dynamics. To address this challenge, we adopt the widely-used GRPO algorithm (DeepSeek-AI, 2025), detailed in Appendix C."
+    },
+    {
+      "bid": "b038",
+      "kind": "heading",
+      "section": "3.2. Experimental Settings",
+      "page": 3,
+      "text": "3.2. Experimental Settings"
+    },
+    {
+      "bid": "b039",
+      "kind": "text",
+      "section": "3.2. Experimental Settings",
+      "page": 3,
+      "text": "Environment Setup. We select five representative agent environments, including WebShop (Yao et al., 2022a), SearchQA (Dunn et al., 2017), TextCraft (Sanghi et al., 2022), AlfWorld (Shridhar et al., 2020), and BabyAI (Chevalier-Boisvert et al., 2018), with characteristics of each environment summarized in Table 1. Among them, WebShop is an interactive web shopping environment; SearchQA is a Q&A environment augmented with context from a search engine; ALFWorld requires agents to explore rooms and execute tasks in a household setting; BabyAI is an interactive grid world simulator; and TextCraft is a game environment for crafting items in Minecraft. The task data U is sourced from AgentGym (Xi et al., 2025b), with detailed statistics and action spaces for each environment provided in Appendix B."
+    },
+    {
+      "bid": "b040",
+      "kind": "text",
+      "section": "3.2. Experimental Settings",
+      "page": 3,
+      "text": "Training Setup. We perform RFT training using the AgentGym-RL framework (Xi et al., 2025c) with Qwen2.5- 3B-Instruct and Qwen2.5-7B-Instruct (Team, 2024). Beyond GRPO (DeepSeek-AI, 2025), we further extend our evaluation to the REINFORCE++ (Hu, 2025) algorithm, with the results provided in Appendix F. In addition, we compare the performance of RFT with SFT (see Appendix G), highlighting the superiority of RFT in both in-domain and out-of-domain scenarios. Following the ReAct (Yao et al., 2022b) paradigm, each action receives real-time environment feedback. For all experiments, we sample 8 trajectories per task and set the maximum response length to 8192 tokens. Following Xi et al. (2025b), we set the maximum interaction turns K for each environment as follows: 10 for WebShop, 5 for SearchQA, 30 for AlfWorld, 10 for BabyAI, and 15 for TextCraft."
+    },
+    {
+      "bid": "b041",
+      "kind": "text",
+      "section": "3.2. Experimental Settings",
+      "page": 3,
+      "text": "Evaluation Setup. As summarized in Table 1, WebShop and BabyAI provide dense rewards, while SearchQA, Alf- World, and TextCraft use binary rewards. We follow DeepSeek-AI (2025) and adopt exact matching, counting an action as correct only if it exactly matches the reference. To reduce randomness, we report avg@8 as the main metric, and provide the confidence intervals in Appendix D to demonstrate the stability of our results. Besides, we also measure the average interaction turns ( k̄) and generated tokens ( ¯ l) for efficiency. For fair comparison, all agents are evaluated with the maximum number of interaction turns set to K = 20 during testing."
+    },
+    {
+      "bid": "b042",
+      "kind": "caption",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2. Results of generalization across task difficulties within the same environment.",
+      "label": "Table 2"
+    },
+    {
+      "bid": "b043",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-3B-Instruct, WebShop)\nTrain | Test easy | Test hard | Test all\nbase model | 21.7 | 10.6 | 15.3\ntrain w/ Ueasy | 90.3 | 75.3 | 81.6\ntrain w/ Uhard | 86.1 | 84.5 | 85.2\ntrain w/ U | 92.8 | 84.3 | 87.9\nUeasy + Uhard | 93.6 | 85.2 | 88.7\nUhard + Ueasy | 90.2 | 82.4 | 85.7",
+      "label": "Table 2 (Qwen2.5-3B-Instruct, WebShop)"
+    },
+    {
+      "bid": "b044",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-3B-Instruct, SearchQA)\nTrain | Test easy | Test hard | Test all\nbase model | 63.7 | 6.5 | 23.7\ntrain w/ Ueasy | 82.7 | 16.9 | 36.6\ntrain w/ Uhard | 72.5 | 19.4 | 35.3\ntrain w/ U | 87.6 | 22.1 | 41.8\nUeasy + Uhard | 82.1 | 19.8 | 38.5\nUhard + Ueasy | 82.0 | 18.7 | 37.7",
+      "label": "Table 2 (Qwen2.5-3B-Instruct, SearchQA)"
+    },
+    {
+      "bid": "b045",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-3B-Instruct, TextCraft)\nTrain | Test easy | Test hard | Test all\nbase model | 23.7 | 2.3 | 14.5\ntrain w/ Ueasy | 97.6 | 49.4 | 76.9\ntrain w/ Uhard | 95.0 | 42.2 | 72.3\ntrain w/ U | 93.9 | 47.4 | 73.9\nUeasy + Uhard | 93.9 | 52.9 | 76.3\nUhard + Ueasy | 97.8 | 40.1 | 73.0",
+      "label": "Table 2 (Qwen2.5-3B-Instruct, TextCraft)"
+    },
+    {
+      "bid": "b046",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-3B-Instruct, AlfWorld)\nTrain | Test easy | Test hard | Test all\nbase model | 26.8 | 8.0 | 13.2\ntrain w/ Ueasy | 93.2 | 82.0 | 85.1\ntrain w/ Uhard | 96.1 | 92.9 | 93.8\ntrain w/ U | 97.0 | 89.8 | 91.8\nUeasy + Uhard | 97.3 | 93.4 | 94.4\nUhard + Ueasy | 95.5 | 92.3 | 93.6",
+      "label": "Table 2 (Qwen2.5-3B-Instruct, AlfWorld)"
+    },
+    {
+      "bid": "b047",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-3B-Instruct, BabyAI)\nTrain | Test easy | Test hard | Test all\nbase model | 71.5 | 48.0 | 61.6\ntrain w/ Ueasy | 93.4 | 79.0 | 87.3\ntrain w/ Uhard | 92.3 | 77.3 | 86.0\ntrain w/ U | 93.2 | 77.5 | 86.6\nUeasy + Uhard | 94.5 | 82.2 | 89.3\nUhard + Ueasy | 94.5 | 80.4 | 88.6",
+      "label": "Table 2 (Qwen2.5-3B-Instruct, BabyAI)"
+    },
+    {
+      "bid": "b048",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-7B-Instruct, WebShop)\nTrain | Test easy | Test hard | Test all\nbase model | 44.1 | 17.4 | 28.6\ntrain w/ Ueasy | 88.1 | 77.5 | 82.0\ntrain w/ Uhard | 87.9 | 81.4 | 84.2\ntrain w/ U | 92.9 | 81.9 | 86.5\nUeasy + Uhard | 90.6 | 77.5 | 83.0\nUhard + Ueasy | 89.1 | 79.1 | 83.3",
+      "label": "Table 2 (Qwen2.5-7B-Instruct, WebShop)"
+    },
+    {
+      "bid": "b049",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-7B-Instruct, SearchQA)\nTrain | Test easy | Test hard | Test all\nbase model | 79.6 | 10.4 | 31.2\ntrain w/ Ueasy | 85.8 | 21.1 | 40.5\ntrain w/ Uhard | 93.3 | 27.0 | 46.9\ntrain w/ U | 91.8 | 26.6 | 46.1\nUeasy + Uhard | 89.8 | 25.5 | 44.8\nUhard + Ueasy | 87.6 | 21.5 | 42.3",
+      "label": "Table 2 (Qwen2.5-7B-Instruct, SearchQA)"
+    },
+    {
+      "bid": "b050",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-7B-Instruct, TextCraft)\nTrain | Test easy | Test hard | Test all\nbase model | 46.9 | 16.0 | 33.6\ntrain w/ Ueasy | 98.2 | 47.4 | 76.4\ntrain w/ Uhard | 99.3 | 57.3 | 81.3\ntrain w/ U | 95.2 | 52.3 | 80.9\nUeasy + Uhard | 98.7 | 64.0 | 83.8\nUhard + Ueasy | 99.8 | 57.0 | 81.4",
+      "label": "Table 2 (Qwen2.5-7B-Instruct, TextCraft)"
+    },
+    {
+      "bid": "b051",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-7B-Instruct, AlfWorld)\nTrain | Test easy | Test hard | Test all\nbase model | 40.2 | 21.4 | 26.6\ntrain w/ Ueasy | 95.2 | 89.7 | 91.2\ntrain w/ Uhard | 97.5 | 94.6 | 95.4\ntrain w/ U | 97.7 | 97.2 | 92.0\nUeasy + Uhard | 96.1 | 92.6 | 93.6\nUhard + Ueasy | 97.7 | 88.5 | 91.1",
+      "label": "Table 2 (Qwen2.5-7B-Instruct, AlfWorld)"
+    },
+    {
+      "bid": "b052",
+      "kind": "table",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Table 2 (Qwen2.5-7B-Instruct, BabyAI)\nTrain | Test easy | Test hard | Test all\nbase model | 80.1 | 47.9 | 67.0\ntrain w/ Ueasy | 95.2 | 76.1 | 87.2\ntrain w/ Uhard | 92.8 | 77.9 | 86.5\ntrain w/ U | 95.6 | 74.5 | 88.8\nUeasy + Uhard | 95.5 | 82.9 | 90.2\nUhard + Ueasy | 92.5 | 78.2 | 86.5",
+      "label": "Table 2 (Qwen2.5-7B-Instruct, BabyAI)"
+    },
+    {
+      "bid": "b053",
+      "kind": "heading",
+      "section": "4. Does RFT Yield Generalization Across Task Difficulties within the Same Environment?",
+      "page": 4,
+      "text": "4. Does RFT Yield Generalization Across Task Difficulties within the Same Environment?"
+    },
+    {
+      "bid": "b054",
+      "kind": "text",
+      "section": "4. Does RFT Yield Generalization Across Task Difficulties within the Same Environment?",
+      "page": 4,
+      "text": "Reinforcement fine-tuning trains LLM agents through interaction with the environment, allowing them to learn its dynamics and adapt over time (Song et al., 2024b; Cui et al., 2025). Yet even with a fixed action and observation space, tasks within the same environment can differ substantially in exploration depth and information accessibility. In this section, we investigate whether RFT policies learned on a subset of tasks transfer to other tasks of differing difficulty within the same environment."
+    },
+    {
+      "bid": "b055",
+      "kind": "text",
+      "section": "4. Does RFT Yield Generalization Across Task Difficulties within the Same Environment?",
+      "page": 4,
+      "text": "Setting. Following practice in previous work (Bengio et al., 2009; Mukherjee et al., 2023), we categorize the tasks U into easy and hard difficulty levels (denoted as U easy and U hard ) based on the avg@8 results of the Qwen2.5-7B- Instruct model, while ensuring a balanced distribution of data between the two difficulty levels. The same categorization is applied to the test set. Detailed data statistics for each environment are provided in Appendix B."
+    },
+    {
+      "bid": "b056",
+      "kind": "text",
+      "section": "4. Does RFT Yield Generalization Across Task Difficulties within the Same Environment?",
+      "page": 4,
+      "text": "RFT demonstrates strong tranferability across varying difficulty levels within the same environment. As shown in Table 2, RFT demonstrates strong robustness when trained on data of varying difficulty levels within the same environment. Notably, with 7B model on WebShop, training on U easy improves performance on the hard testset by 60.1 points, suggesting that RFT encourages agents to adapt to the environment, thereby enabling performance transfer across tasks with different difficulty levels and varying steps (Huan et al., 2025; Chen et al., 2025a). Overall, we also find that training on U hard yields more gains on test set, e.g., for 3B model in AlfWorld, training on U hard outperforms"
+    },
+    {
+      "bid": "b057",
+      "kind": "text",
+      "section": "4. Does RFT Yield Generalization Across Task Difficulties within the Same Environment?",
+      "page": 4,
+      "text": "training on U easy by 8.7 points. We attribute this trend to the richer failure signals and longer-horizon exploration induced by harder tasks, which push the RFT optimizer to seek better policies (Xu et al., 2023; Wang et al., 2023)."
+    },
+    {
+      "bid": "b058",
+      "kind": "text",
+      "section": "4. Does RFT Yield Generalization Across Task Difficulties within the Same Environment?",
+      "page": 4,
+      "text": "Curriculum learning can further enhance performance. Additionally, we investigate the impact of the training sequence using data of varying difficulty levels. Results in Table 2 indicate that training on U (i.e., mixture of U easy and U hard ) generally does not yield optimal performance. In most cases, training on U easy first, followed by U hard , achieves the best results. Compared with using a single difficulty level, this easy-to-hard curriculum enables further performance improvement. For example, on BabyAI, training on U easy + U hard outperforms training on U easy and on U hard by 2.0 and 3.3 points, respectively. This result validates the rationale and effectiveness of curriculum learning (Qi et al., 2024; Zhang et al., 2025b)."
+    },
+    {
+      "bid": "b059",
+      "kind": "other",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Figure 2\nAvg Generated Tokens\n                       1000                                       15\n\n\n\n                                                       Avg Turn\n                                                                  10\n                       500\n                                                                   5\n\n                         0                                         0\n                              Base   U easy U hard U                   Base   U easy U hard U",
+      "label": "Figure 2"
+    },
+    {
+      "bid": "b060",
+      "kind": "caption",
+      "section": "4 Within-environment generalization",
+      "page": 4,
+      "text": "Figure 2. Average generated tokens and interactive turn of all environments for Qwen2.5-3B-Instruct model trained with varyingdifficulty tasks.",
+      "label": "Figure 2"
+    },
+    {
+      "bid": "b061",
+      "kind": "text",
+      "section": "4. Does RFT Yield Generalization Across Task Difficulties within the Same Environment?",
+      "page": 4,
+      "text": "RFT training encourages agents to perform efficient exploration. Figure 2 reports the average number of interaction turns and generated tokens across different environments, with a more detailed breakdown provided in"
+    },
+    {
+      "bid": "b062",
+      "kind": "caption",
+      "section": "5 Cross-environment generalization",
+      "page": 5,
+      "text": "Table 3. Results of generalization across different environments. Darker red indicates greater performance improvement, while darker blue signifies more pronounced performance decline. The best result is in bold, while the second-best is marked with underline.",
+      "label": "Table 3"
+    },
+    {
+      "bid": "b063",
+      "kind": "table",
+      "section": "5 Cross-environment generalization",
+      "page": 5,
+      "text": "Table 3 (Qwen2.5-3B-Instruct)\nModels WebShop SearchQA TextCraft AlfWorld BabyAI ∆Held-In ∆Held-Out ∆Overall\nbase model 15.30 23.66 14.50 13.19 61.83 − − −\ntrain w/ WebShop 87.86 25.84 18.50 23.06 70.91 +72.56 +6.29 +19.54\ntrain w/ SearchQA 22.97 41.78 22.75 12.13 65.72 +18.13 +4.69 +4.56\ntrain w/ TextCraft 14.46 22.16 73.88 11.00 63.73 +59.38 −0.66 +11.35\ntrain w/ AlfWorld 21.86 23.50 24.88 91.81 64.68 +78.62 +4.91 +19.65\ntrain w/ BabyAI 28.36 22.63 16.75 4.50 86.55 +24.72 +1.40 +6.06",
+      "label": "Table 3 (Qwen2.5-3B-Instruct)"
+    },
+    {
+      "bid": "b064",
+      "kind": "table",
+      "section": "5 Cross-environment generalization",
+      "page": 5,
+      "text": "Table 3 (Qwen2.5-7B-Instruct)\nModels WebShop SearchQA TextCraft AlfWorld BabyAI ∆Held-In ∆Held-Out ∆Overall\nbase model 28.59 31.19 33.63 26.56 67.00 − − −\ntrain w/ WebShop 86.50 33.28 40.75 24.13 79.21 +57.91 +4.75 +15.38\ntrain w/ SearchQA 47.07 46.12 35.25 16.75 80.33 +14.93 +5.91 +7.71\ntrain w/ TextCraft 38.30 32.19 80.88 31.50 77.95 +47.25 +6.65 +14.77\ntrain w/ AlfWorld 34.31 29.59 36.13 92.00 72.91 +65.44 +3.13 +15.59\ntrain w/ BabyAI 10.25 29.41 39.25 28.13 88.79 +21.79 −3.23 +1.77",
+      "label": "Table 3 (Qwen2.5-7B-Instruct)"
+    },
+    {
+      "bid": "b065",
+      "kind": "text",
+      "section": "4. Does RFT Yield Generalization Across Task Difficulties within the Same Environment?",
+      "page": 5,
+      "text": "Figure 8 of Appendix I. We find that RFT enables agents to interact and explore more efficiently within the same environment. For example, when training the 3B model on U easy in BabyAI, the average interaction turns decrease from 10.76 to 4.19, and the average trajectory length is reduced from 624.58 to 160.60 tokens. These results indicate that RFT not only improves success rates but also encourages more concise and goal-directed exploration, substantially enhancing interaction efficiency (Nakano et al., 2021; Song et al., 2024b). A case can be found in Appendix K."
+    },
+    {
+      "bid": "b066",
+      "kind": "heading",
+      "section": "5. Does RFT Yield Generalization Across Different Environments?",
+      "page": 5,
+      "text": "5. Does RFT Yield Generalization Across Different Environments?"
+    },
+    {
+      "bid": "b067",
+      "kind": "text",
+      "section": "5. Does RFT Yield Generalization Across Different Environments?",
+      "page": 5,
+      "text": "In real-world scenarios, agents may encounter previously unseen environments and tasks, which is essential for practical deployment. We therefore investigate whether RFT improves performance in unseen environments with different background knowledge, observation space and action spaces. Concretely, we perform RFT training within a single environment and then evaluate the trained agent on other environments to measure cross-environment generalization."
+    },
+    {
+      "bid": "b068",
+      "kind": "text",
+      "section": "5. Does RFT Yield Generalization Across Different Environments?",
+      "page": 5,
+      "text": "Setting. We employ the base model (i.e., Qwen2.5-3B- Instruct or Qwen2.5-7B-Instruct) as the baseline and evaluate its avg@8 metric across varying environments. To make these comparisons explicit, we define three metrics: ∆Held-In, ∆Held-Out, and ∆Overall. ∆Held-In measures the average improvement over the baseline when the training and test environments coincide. ∆Held-Out measures the average improvement when the agent is evaluated on environments different from those seen during training. Finally, ∆Overall reports the average improvement over the baseline across all evaluation settings."
+    },
+    {
+      "bid": "b069",
+      "kind": "text",
+      "section": "5. Does RFT Yield Generalization Across Different Environments?",
+      "page": 5,
+      "text": "Performance differs significantly between held-in and held-out environments. Table 3 reveals that agents exhibit generalization across different environments, yet a significant performance gap exists between held-in and heldout settings. Specifically, substantial gains are achieved under held-in conditions. In AlfWorld, performance improves by 78.62 and 65.44 points for the 3B and 7B models, respectively. In contrast, in held-out conditions, generalization remains possible in most cases, but with more modest gains. On average, the 3B and 7B models yield improvements of 3.32 and 3.44 points on unseen environments, respectively."
+    },
+    {
+      "bid": "b070",
+      "kind": "text",
+      "section": "5. Does RFT Yield Generalization Across Different Environments?",
+      "page": 5,
+      "text": "In unseen environments, positive transfer is observed in most cases. Compared to the baseline, most trained agents can demonstrate transferability to unseen environments, even when these environments demand different background knowledge and operate under different action spaces. Notably, agents trained on WebShop, AlfWorld, and SearchQA consistently exhibit positive ∆held-out. When evaluated on WebShop, agents trained on SearchQA yield performance gains of 7.67 and 18.48 points for the 3B and 7B models, respectively. This can be attributed to the similarity between WebShop and SearchQA as search-based environments. Specifically, the agent trained on SearchQA learns to formulate more flexible search queries, as well as efficient information extraction from complex results. An illustrative case is presented in Figure 10 in Appendix K and discussed in Section 7."
+    },
+    {
+      "bid": "b071",
+      "kind": "text",
+      "section": "5. Does RFT Yield Generalization Across Different Environments?",
+      "page": 5,
+      "text": "In unseen environments, negative effects may sometimes occur. However, agents trained on TextCraft and BabyAI may struggle to generalize to other environments, e.g., after training on BabyAI, the 7B models show average negative improvements of –3.23 on held-out tasks, and even drop sharply from 28.59 to 10.25 on WebShop. Through care-"
+    },
+    {
+      "bid": "b072",
+      "kind": "text",
+      "section": "5. Does RFT Yield Generalization Across Different Environments?",
+      "page": 6,
+      "text": "ful analysis, we find that because the BabyAI environment provides available actions at each step, the agent gradually becomes dependent on this information during training, leading to a decline in long-horizon reasoning capability. When faced with other environments, it fails to accurately use the valid action, resulting in a sharp performance drop. A case of interaction between the agent and BabyAI environment is provided in Appendix K."
+    },
+    {
+      "bid": "b073",
+      "kind": "text",
+      "section": "5. Does RFT Yield Generalization Across Different Environments?",
+      "page": 6,
+      "text": "Cross-environment generalization performance varies significantly across target environments. Moreover, our observations reveal that cross-environment generalization performance is highly dependent on the target environment. On the one hand, agents trained on nearly all source environments generalize effectively to TextCraft and BabyAI, as these domains rely less on specific background knowledge, thereby allowing acquired skills to transfer more readily. On the other hand, effective transfer to AlfWorld and SearchQA proves to be significantly more challenging. We attribute this to the strict action validation and sparse feedback inherent in these two environments. For instance, AlfWorld responds uniformly with “Nothing happens.” to all invalid actions, offering no instructional guidance for improvement."
+    },
+    {
+      "bid": "b074",
+      "kind": "heading",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 6,
+      "text": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?"
+    },
+    {
+      "bid": "b075",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 6,
+      "text": "Beyond zero-shot transfer to unseen environments without additional training, we further investigate the effect of sequential training across multiple environments on agentic behaviors, specifically the resulting learning dynamics on memorizing downstream tasks or forgetting on upstream ones. In our experimental setup, a model initially converged in one environment is further trained on a second environment, after which we assess both its retention of performance on the original environment and its adaptation to"
+    },
+    {
+      "bid": "b076",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 6,
+      "text": "the new one. Finally, we extend this analysis to sequential training across five environments, comparing this strategy with joint training across a mixture of environments."
+    },
+    {
+      "bid": "b077",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 6,
+      "text": "Setting. We conduct 20 two-stage experiments by sequentially pairing each of the five environments as the upstream and the downstream, as well as several five-stage training experiments. Using agents trained on single-environment as baselines, we evaluate anti-forgetting by upstream performance retention and transferability by downstream performance gains. Furthermore, we compare the five-stage sequential approach with joint training, in which the agent is trained on all available data from every environment in a randomly mixed manner."
+    },
+    {
+      "bid": "b078",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 6,
+      "text": "Sequential training demonstrates consistent antiforgetting and transferability. Figure 3 illustrates the performance dynamics of 8 two-stage sequential training scenarios, with others and the final results summarized in Figure 7 and Table 11 in Appendix H. Overall, sequential training matches or exceeds single-task performance on the downstream environment while largely preserving upstream performance. For instance, when the WebShop-pre-trained agent is further trained on TextCraft, it boosts performance on TextCraft from the single-task baseline of 80.88 to 82.50. Meanwhile, performance on WebShop experiences only a minor fluctuation, shifting from 86.5 to 86.32. These findings suggest that sequential training endows agents with stable capabilities for transfer and resistance to forgetting."
+    },
+    {
+      "bid": "b079",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 6,
+      "text": "Generalization in multi-environment training is highly correlated with single-environment training. Figure 4 demonstrates the generalization performance of multienvironment training, revealing a strong alignment with the generalization patterns in single-environment training. First, environments that yield poor generalization in singleenvironment settings continue to be detrimental. For in-"
+    },
+    {
+      "bid": "b080",
+      "kind": "other",
+      "section": "6 Sequential RFT",
+      "page": 6,
+      "text": "Figure 3\n100\n\n                   50                       Eval on WS                       Eval on WS                         Eval on WS                        Eval on WS\n                                            Eval on TC                       Eval on AW                         Eval on BA                        Eval on SQ\n\n\n\n\nPerformance (%)\n                        train w/ WS     train w/ TC       train w/ WS    train w/ AW        train w/ WS     train w/ BA       train w/ WS     train w/ SQ\n                    0\n                  100\n\n                   50                       Eval on TC                       Eval on TC                         Eval on TC                        Eval on TC\n                                            Eval on WS                       Eval on AW                         Eval on BA                        Eval on SQ\n                        train w/ TC     train w/ WS       train w/ TC     train w/ AW       train w/ TC     train w/ BA       train w/ TC     train w/ SQ\n                    0       100     200     300     400       100     200     300     400       100     200     300     400       100     200     300     400\n                                                                                   Training Steps",
+      "label": "Figure 3"
+    },
+    {
+      "bid": "b081",
+      "kind": "caption",
+      "section": "6 Sequential RFT",
+      "page": 6,
+      "text": "Figure 3. Training dynamics of forgetting and transfer in sequential two-stage cross-environment training with Qwen2.5-7B-Instruct, where blue and red denote the upstream environment and the downstream environment, respectively.",
+      "label": "Figure 3"
+    },
+    {
+      "bid": "b082",
+      "kind": "other",
+      "section": "6 Sequential RFT",
+      "page": 7,
+      "text": "Figure 4\nWebShop (WS)                               SearchQA (SQ)                            TextCraft (TC)                            AlfWorld (AW)                          BabyAI (BA)\nSQ+TC                              49.31     WS+TC                          36.81 WS+SQ                           44.63      WS+SQ           17.81                     WS+SQ                      78.88\n\nSQ+AW                        39.42           WS+AW                       34.22        WS+AW                      43.75       WS+TC                     26.63           WS+TC                       81.68\n\nSQ+BA                           44.36        WS+BA                    33.97           WS+BA                             49.25 WS+BA                   25.50            WS+AW                     76.34\n\n\nTC+SQ                        39.17           TC+WS                       34.59        SQ+WS             34.50                SQ+WS           18.44                     SQ+WS                     78.59\n\nTC+AW                           42.04        TC+AW                31.56               SQ+AW                    41.00         SQ+TC                    26.06            SQ+TC                     78.03\n\nTC+BA              23.00                     TC+BA                   33.37            SQ+BA     25.00                        SQ+BA        14.06                        SQ+AW                       81.29\n\n\nAW+SQ                                53.04 AW+WS                  31.50               AW+WS              35.88               TC+WS           18.31                     TC+WS                     78.44\n\nAW+TC                              50.31     AW+TC               30.81                AW+SQ                      43.50       TC+SQ            19.69                    TC+SQ                      78.97\n\nAW+BA                25.68                   AW+BA          28.31                     AW+BA                39.25             TC+BA                22.81                TC+AW             62.19\n\n\nBA+SQ                   33.71                BA+WS               30.19                BA+WS              36.38               BA+WS                             33.38   AW+WS     49.65\n\nBA+TC         17.95                          BA+TC                   33.37            BA+SQ                 40.63            BA+SQ                   24.06             AW+SQ                     77.86\n\nBA+AW        13.60                           BA+AW            29.88                   BA+AW                     41.25        BA+TC                        29.31        AW+TC                     77.01\n        0     20           40           60        20        30                   40        20     30      40           50            10      20         30        40        40      60           80        100",
+      "label": "Figure 4"
+    },
+    {
+      "bid": "b083",
+      "kind": "caption",
+      "section": "6 Sequential RFT",
+      "page": 7,
+      "text": "Figure 4. Generalization of sequential two-stage cross-environment training with Qwen2.5-7B-Instruct. Across five environments (WS, SQ, TC, AW, BA), the figure presents the generalization performance on the three unseen environments following sequential training on two environments. Each subplot corresponds to a fixed first environment, with dashed line indicating the baseline performance.",
+      "label": "Figure 4"
+    },
+    {
+      "bid": "b084",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 7,
+      "text": "stance, the agent trained on BabyAI exhibits severe negative effect on WebShop. Even when BabyAI is trained sequentially after other generalizable environments (i.e., TC+BA, AW+BA), it drastically degrades their WebShop performance. Notably, the score of TC+BA dropped sharply from 38.30 (score of TC in Table 3) to 23.0."
+    },
+    {
+      "bid": "b085",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 7,
+      "text": "Moreover, from the perspective of target environments, the results also show consistency with single-environment generalization. For target environments easy to generalization in single-environment scenarios, such as TextCraft and BabyAI, sequentially trained agents also tend to perform well. Specifically, agents pre-trained on WebShop (i.e., WS+SQ, WS+AW, WS+BA) achieve significant gains on TextCraft, increasing by 11.00, 10.12, and 15.62 points, respectively. However, for environments challenging for generalization, like AlfWorld, sequential training yields limited benefits. For instance, all three agents utilizing TextCraft as the upstream environment (TC+WS, TC+SQ, TC+BA) suffer performance degradation on AlfWorld."
+    },
+    {
+      "bid": "b086",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 7,
+      "text": "Training order significantly affects generalization performance in held-out environments. As shown in Figure 4, the training order exerts a substantial influence on generalization performance. For instance, when evaluated on TextCraft and AlfWorld, BA+SQ outperforms SQ+BA by 15.63 and 10.00 points, respectively. This represents a substantial margin, particularly for held-out scenarios. We attribute this phenomenon to the inherent task difficulty within each environment. As noted in Section 5, BabyAI provides detailed feedback, whereas SearchQA imposes strict con-"
+    },
+    {
+      "bid": "b087",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 7,
+      "text": "strains with limited feedback. Consequently, the BA+SQ order naturally creates an “easy-to-hard” curriculum, which in turn facilitates better generalization performance."
+    },
+    {
+      "bid": "b088",
+      "kind": "text",
+      "section": "6. How Does Sequential RFT Across Environments Affect Transfer and Forgetting?",
+      "page": 7,
+      "text": "Sequential training achieves performance comparable to joint training. Furthermore, we conduct sequential training over five environments in different orders. Figure 5 illustrates the performance dynamics on each environment across the five training stages for two representative sequences; for comparison, joint-training results are indicated by dashed lines. The results show that sequential training achieves performance comparable to joint training, even after training on five distinct tasks. Overall, the final performance is insensitive to the training order, which we attribute to RFT’s ability to preserve previously acquired capabilities, consistent with findings in prior work. For environments such as AlfWorld and SearchQA—to which other tasks struggle to generalize—relatively pronounced forgetting may occur over the course of long-term sequential training."
+    },
+    {
+      "bid": "b089",
+      "kind": "heading",
+      "section": "7. Further Analysis and Discussion",
+      "page": 7,
+      "text": "7. Further Analysis and Discussion"
+    },
+    {
+      "bid": "b090",
+      "kind": "text",
+      "section": "7. Further Analysis and Discussion",
+      "page": 7,
+      "text": "Failure Mode Analysis. We conduct a fine-grained error analysis on both intra/inter-environment evaluations, summarizing 8 common failure modes including instruction misinterpretation, action execution failure, and logical deficits. Using GPT-5-mini, we systematically categorize the error trajectories across all scenarios. More detail about each failure pattern can be found in Appendix J."
+    },
+    {
+      "bid": "b091",
+      "kind": "text",
+      "section": "7. Further Analysis and Discussion",
+      "page": 7,
+      "text": "The results presented in Figure 6 reveal that while failure"
+    },
+    {
+      "bid": "b092",
+      "kind": "other",
+      "section": "6 Sequential RFT",
+      "page": 8,
+      "text": "Figure 5\nEval on BabyAI                  Eval on AlfWorld                 Eval on WebShop                 Eval on TextCraft                Eval on SearchQA\n                  100                              100                              100                              100                               50\n\n\n\nPerformance (%)\n                   80                                                                                                                                  40\n                                                    50                               50                               50\n                                                                                                                                                       30\n                   60\n                                                     0                                0                                0                               20\n                        Base +BA +AW +WS +TC +SQ         Base +BA +AW +WS +TC +SQ         Base +BA +AW +WS +TC +SQ         Base +BA +AW +WS +TC +SQ         Base +BA +AW +WS +TC +SQ\n\n                                               (a) Sequential training of BabyAI, AlfWorld, WebShop, TextCraft, and SearchQA.\n                            Eval on SearchQA            Eval on WebShop             Eval on BabyAI         Eval on AlfWorld                                     Eval on TextCraft\n                  50                               100                              100                              100                              100\n\n\n\nPerformance (%)\n                  40                                                                 80\n                                                    50                                                                50                               50\n                  30\n                                                                                     60\n                  20                                 0                                                                0                                 0\n                        Base +SQ +WS +BA +AW +TC         Base +SQ +WS +BA +AW +TC         Base +SQ +WS +BA +AW +TC         Base +SQ +WS +BA +AW +TC         Base +SQ +WS +BA +AW +TC\n\n                                               (b) Sequential training of SearchQA, WebShop, BabyAI, AlfWorld, and TextCraft.",
+      "label": "Figure 5"
+    },
+    {
+      "bid": "b093",
+      "kind": "caption",
+      "section": "6 Sequential RFT",
+      "page": 8,
+      "text": "Figure 5. Training dynamics of sequential training across five environments. We present the results for representative sequence combinations, monitoring how performance on each environment changes as the agent is trained on different environments sequentially. The dashed lines denote the performance achieved by joint training on a mixture of data from all five environments.",
+      "label": "Figure 5"
+    },
+    {
+      "bid": "b094",
+      "kind": "text",
+      "section": "7. Further Analysis and Discussion",
+      "page": 8,
+      "text": "modes differ by environment, errors related to “Confirmation Bias” are prevalent (> 10%) across all scenarios. This suggests that after training, agents tend to exhibit overconfidence, neglecting further verification and lacking the capacity for self-reflection based on environmental feedback. Moreover, in SearchQA, errors categorized as “Guessing or Fabrication” are widespread among both held-in (23.8%) and held-out (21.2%) settings. This highlights a critical deficiency in tool utilization, which fundamentally constrains the agent’s generalization potential."
+    },
+    {
+      "bid": "b095",
+      "kind": "text",
+      "section": "7. Further Analysis and Discussion",
+      "page": 8,
+      "text": "When the training and test environments differ, agents exhibit different failure modes. For example, in WebShop we observe an increase in the proportion of “State or Memory Inconsistency” errors, rising from 4.3% in held-in to 21.9% in held-out settings. This suggests that, when confronted with large volumes of information, the agent’s decisionmaking becomes less coherent, and it struggles to generalize its ability to extract salient information. A full environmentby-environment breakdown is provided in Figure 9."
+    },
+    {
+      "bid": "b096",
+      "kind": "text",
+      "section": "7. Further Analysis and Discussion",
+      "page": 8,
+      "text": "Case Study. We perform a comprehensive analysis of environment generalization and present specific case studies in Appendix K. Notably, Figure 10 illustrates the mechanism behind the successful transfer from SearchQA to WebShop. Specifically, the base agent tends to blindly input the entire instruction into the search bar, and struggles to accurately extract key information from the voluminous HTML content, resulting in the retrieval and selection of irrelevant items. In contrast, the agent trained on SearchQA learns to effectively search for key details and extract information, successfully selecting the correct item."
+    },
+    {
+      "bid": "b097",
+      "kind": "text",
+      "section": "7. Further Analysis and Discussion",
+      "page": 8,
+      "text": "Furthermore, Figure 11 offers qualitative insight into why SearchQA generalization remains difficult, using an AlfWorld-trained agent as a case study. Although both agents fail initially, the SearchQA-trained agent iteratively"
+    },
+    {
+      "bid": "b098",
+      "kind": "text",
+      "section": "7. Further Analysis and Discussion",
+      "page": 8,
+      "text": "refines its queries to become more specific, improving retrieval and ultimately recovering. By contrast, this queryrefinement behavior does not reliably transfer: the AlfWorldtrained agent falls into a degenerate loop, repeatedly issuing near-duplicate searches, returning the same responses, and ultimately failing."
+    },
+    {
+      "bid": "b099",
+      "kind": "heading",
+      "section": "8. Conclusion",
+      "page": 8,
+      "text": "8. Conclusion"
+    },
+    {
+      "bid": "b100",
+      "kind": "text",
+      "section": "8. Conclusion",
+      "page": 8,
+      "text": "In this paper, we present a systematic study of how RFT affects the transfer and generalization of LLM agents for multi-turn decision-making. Through large-scale experiments along three complementary axes, we characterize when RFT generalizes within and across environments and identify generalization patterns. We further complement our quantitative results with failure mode analysis and qualitative case study to pinpoint where agents break down and what behaviors fail to transfer. Together, our findings offer practical guidance for training and evaluating agents under distribution shift, and we hope they inform the development of agents that generalize reliably in real-world deployments."
+    },
+    {
+      "bid": "b101",
+      "kind": "heading",
+      "section": "Acknowledgements",
+      "page": 8,
+      "text": "Acknowledgements"
+    },
+    {
+      "bid": "b102",
+      "kind": "text",
+      "section": "Acknowledgements",
+      "page": 8,
+      "text": "The authors wish to thank the anonymous reviewers for their helpful comments. This work was partially funded by National Natural Science Foundation of China (No.62576106, 62476061, 62376061)."
+    },
+    {
+      "bid": "b103",
+      "kind": "heading",
+      "section": "Impact Statement",
+      "page": 8,
+      "text": "Impact Statement"
+    },
+    {
+      "bid": "b104",
+      "kind": "text",
+      "section": "Impact Statement",
+      "page": 8,
+      "text": "This paper studies the generalization and transfer behavior of reinforcement fine-tuning (RFT) for large language model (LLM) agents. In realistic deployments, agents face distribution shifts arising from changes in background knowledge, observation spaces, and action interfaces. As LLM agents"
+    },
+    {
+      "bid": "b105",
+      "kind": "other",
+      "section": "7 Further Analysis",
+      "page": 9,
+      "text": "Figure 6\nTrain & Test on WebShop                Train & Test on SearchQA             Train & Test on TextCraft            Train & Test on ALFWorld                 Train & Test on BabyAI\n                                                                      0.7%                           0.1%                                                                                                                  2.4%\n4.3%                              4.3%                                                        2.4%                                                                               4.9%                                                   5.0%                               5.0%\n                                                                                 6.3% 26.1%                                         10.3% 19.1%                                                       4.9%\n              8.7% 26.1%                                                                                                                                                                                            24.4%                                5.8%             33.1%\n                                                                         17.5%                                                  16.2%                                                     12.2%                                                     7.4%\n         13.0%\n                                                                                                                                                              19.1%                             12.2%                                                   9.9%\n             17.4% 26.1%                                          23.0% 23.8%                                     16.2%                                                                         22.0%                                    12.4% 21.5%\n                                                                                                                                                    19.1%                                                17.1%\n\nTrain on other Environments, Train on other Environments,           Train on other Environments,        Train on other Environments,       Train on other Environments,\n            Test on WebShop                           Test on SearchQA                                 Test on TextCraft                            Test on ALFWorld                                 Test on BabyAI\n                                      2.5%                 1.8%                               0.3%                  1.8%                            0.6%                                                      2.3%                                                        0.9%\n 2.6%                       3.7%                 3.4%                                2.4%                                                                                                                                                    4.6%\n                                                                                                                                           13.6% 20.5%                                               5.1%\n                                                                                                                                                                                                         9.6%                                                           5.1% 24.5%\n             7.9% 25.6%                                     16.0%                 33.8%                                                                                                                25.2%\n                                                                                                                                                                                                                                                                    14.4%\n        13.9%                                                                                                                  13.8%                                                      10.7%\n                                                                                                                                                             18.7%                               11.7%                                                     14.8%\n                                                                     21.1%                                                                                                                                            22.4%                                                    20.4%\n               21.7% 21.9%                                                    21.2%                                      15.2%\n                                                                                                                                                    15.8%                                                 12.9%                                                     15.3%\n\n               Instruction Misinterpretation                 Guessing or Fabrication                                Action Execution Failure                      Constraint Prioritization Failure\n               Confirmation Bias                                         State or Memory Inconsistency                    Logic or Numerical Deficit                  Termination Protocol Failure",
+      "label": "Figure 6"
+    },
+    {
+      "bid": "b106",
+      "kind": "caption",
+      "section": "7 Further Analysis",
+      "page": 9,
+      "text": "Figure 6. Comparison of failure mode distributions between in-environment and out-of-environment evaluation.",
+      "label": "Figure 6"
+    },
+    {
+      "bid": "b107",
+      "kind": "text",
+      "section": "Impact Statement",
+      "page": 9,
+      "text": "are increasingly used for long-horizon decision-making, it is crucial to assess whether gains achieved during training persist beyond the training distribution. We therefore conduct a systematic study across multiple representative environments along three complementary axes, yielding empirical findings and practical insights. Our experiments also highlight safety and reliability concerns. In particular, because RFT can boost downstream performance while retaining capabilities from upstream training, it may also preserve undesirable or unsafe behaviors learned earlier, creating latent risks (e.g., backdoor-like behaviors (Rando & Tramèr, 2023; Hubinger et al., 2024) that remain after finetuning). These findings underscore the need for stronger out-of-distribution evaluation and safety-aware training and auditing procedures for RFT-trained agents."
+    },
+    {
+      "bid": "b108",
+      "kind": "heading",
+      "section": "References",
+      "page": 9,
+      "text": "References"
+    },
+    {
+      "bid": "b109",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Bai, Y., Kadavath, S., Kundu, S., Askell, A., Kernion, J., Jones, A., Chen, A., Goldie, A., Mirhoseini, A., McKinnon, C., Chen, C., Olsson, C., Olah, C., Hernandez, D., Drain, D., Ganguli, D., Li, D., Tran-Johnson, E., Perez, E., Kerr, J., Mueller, J., Ladish, J., Landau, J., Ndousse, K., Lukosiute, K., Lovitt, L., Sellitto, M., Elhage, N., Schiefer, N., Mercado, N., DasSarma, N., Lasenby, R., Larson, R., Ringer, S., Johnston, S., Kravec, S., Showk, S. E., Fort, S., Lanham, T., Telleen-Lawton, T., Conerly, T., Henighan, T., Hume, T., Bowman, S. R., Hatfield- Dodds, Z., Mann, B., Amodei, D., Joseph, N., McCandlish, S., Brown, T., and Kaplan, J. Constitutional AI: harmlessness from AI feedback. CoRR, abs/2212.08073, 2022a. doi: 10.48550/ARXIV.2212.08073. URL https: //doi.org/10.48550/arXiv.2212.08073."
+    },
+    {
+      "bid": "b110",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Bai, Y., Kadavath, S., Kundu, S., Askell, A., Kernion, J., Jones, A., Chen, A., Goldie, A., Mirhoseini, A., McKinnon, C., et al. Constitutional ai: Harmlessness from ai feedback. arXiv preprint arXiv:2212.08073, 2022b."
+    },
+    {
+      "bid": "b111",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Bengio, Y., Louradour, J., Collobert, R., and Weston, J. Curriculum learning. In Proceedings of the 26th annual international conference on machine learning, pp. 41–48, 2009."
+    },
+    {
+      "bid": "b112",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Chen, H., Razin, N., Narasimhan, K., and Chen, D. Retaining by doing: The role of on-policy data in mitigating forgetting. CoRR, abs/2510.18874, 2025a. doi: 10.48550/ARXIV.2510.18874. URL https://doi. org/10.48550/arXiv.2510.18874."
+    },
+    {
+      "bid": "b113",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Chen, K., Cusumano-Towner, M. F., Huval, B., Petrenko, A., Hamburger, J., Koltun, V., and Krähenbühl, P. Reinforcement learning for long-horizon interactive LLM agents. CoRR, abs/2502.01600, 2025b. doi: 10.48550/ ARXIV.2502.01600. URL https://doi.org/10. 48550/arXiv.2502.01600."
+    },
+    {
+      "bid": "b114",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Cheng, Z., Hao, S., Liu, T., Zhou, F., Xie, Y., Yao, F., Bian, Y., Zhuang, Y., Dey, N., Zha, Y., et al. Revisiting reinforcement learning for llm reasoning from a crossdomain perspective. arXiv preprint arXiv:2506.14965, 2025."
+    },
+    {
+      "bid": "b115",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Chevalier-Boisvert, M., Bahdanau, D., Lahlou, S., Willems, L., Saharia, C., Nguyen, T. H., and Bengio, Y. Babyai: A platform to study the sample efficiency of grounded language learning. arXiv preprint arXiv:1810.08272, 2018."
+    },
+    {
+      "bid": "b116",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Christiano, P. F., Leike, J., Brown, T. B., Martic, M., Legg, S., and Amodei, D. Deep reinforcement learning from human preferences. In Guyon, I., von Luxburg, U., Bengio, S., Wallach, H. M., Fergus, R., Vishwanathan, S. V. N., and Garnett, R. (eds.), Advances in Neural Information Processing Systems 30: Annual Conference on Neural Information Processing Systems 2017, December 4-9, 2017, Long Beach, CA, USA, pp. 4299–4307, 2017."
+    },
+    {
+      "bid": "b117",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Chu, T., Zhai, Y., Yang, J., Tong, S., Xie, S., Schuurmans, D., Le, Q. V., Levine, S., and Ma, Y. Sft memorizes, rl generalizes: A comparative study of foundation model post-training. arXiv preprint arXiv:2501.17161, 2025."
+    },
+    {
+      "bid": "b118",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Cui, G., Zhang, Y., Chen, J., Yuan, L., Wang, Z., Zuo, Y., Li, H., Fan, Y., Chen, H., Chen, W., et al. The entropy mechanism of reinforcement learning for reasoning language models. arXiv preprint arXiv:2505.22617, 2025."
+    },
+    {
+      "bid": "b119",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "DeepSeek-AI. Deepseek-r1: Incentivizing reasoning capability in llms via reinforcement learning. CoRR, abs/2501.12948, 2025. doi: 10.48550/ARXIV.2501. 12948. URL https://doi.org/10.48550/ arXiv.2501.12948."
+    },
+    {
+      "bid": "b120",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Deng, X., Gu, Y., Zheng, B., Chen, S., Stevens, S., Wang, B., Sun, H., and Su, Y. Mind2web: Towards a generalist agent for the web. Advances in Neural Information Processing Systems, 36:28091–28114, 2023."
+    },
+    {
+      "bid": "b121",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Dunn, M., Sagun, L., Higgins, M., Guney, V. U., Cirik, V., and Cho, K. Searchqa: A new q&a dataset augmented with context from a search engine. arXiv preprint arXiv:1704.05179, 2017."
+    },
+    {
+      "bid": "b122",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Feng, J., Huang, S., Qu, X., Zhang, G., Qin, Y., Zhong, B., Jiang, C., Chi, J., and Zhong, W. Retool: Reinforcement learning for strategic tool use in llms. CoRR, abs/2504.11536, 2025. doi: 10.48550/ARXIV. 2504.11536. URL https://doi.org/10.48550/ arXiv.2504.11536."
+    },
+    {
+      "bid": "b123",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Feng, P., He, Y., Huang, G., Lin, Y., Zhang, H., Zhang, Y., and Li, H. AGILE: A novel reinforcement learning framework of LLM agents. In Globersons, A., Mackey, L., Belgrave, D., Fan, A., Paquet, U., Tomczak, J. M., and Zhang, C. (eds.), Advances in Neural Information Processing Systems 38: Annual Conference on Neural Information Processing Systems 2024, NeurIPS 2024, Vancouver, BC, Canada, December 10 - 15, 2024, 2024."
+    },
+    {
+      "bid": "b124",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Guo, X., Liang, T., Jian, T., Yang, X., Wu, L.-I., Li, C., Lu, Z., Guo, Q., and Chen, K. Ifdecorator: Wrapping instruction following reinforcement learning with verifiable rewards. arXiv preprint arXiv:2508.04632, 2025."
+    },
+    {
+      "bid": "b125",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "He, H., Yao, W., Ma, K., Yu, W., Dai, Y., Zhang, H., Lan, Z., and Yu, D. Webvoyager: Building an end-to-end web agent with large multimodal models. arXiv preprint arXiv:2401.13919, 2024."
+    },
+    {
+      "bid": "b126",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Hu, C., Zhu, Y., Kellermann, A., Biddulph, C., Waiwitlikhit, S., Benn, J., and Kang, D. Breaking barriers: Do reinforcement post training gains transfer to unseen domains? CoRR, abs/2506.19733, 2025. doi: 10.48550/ARXIV.2506.19733. URL https://doi. org/10.48550/arXiv.2506.19733."
+    },
+    {
+      "bid": "b127",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Hu, J. Reinforce++: A simple and efficient approach for aligning large language models. arXiv preprint arXiv:2501.03262, 2025."
+    },
+    {
+      "bid": "b128",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Huan, M., Li, Y., Zheng, T., Xu, X., Kim, S., Du, M., Poovendran, R., Neubig, G., and Yue, X. Does math reasoning improve general LLM capabilities? understanding transferability of LLM reasoning. CoRR, abs/2507.00432, 2025. doi: 10.48550/ARXIV.2507.00432. URL https: //doi.org/10.48550/arXiv.2507.00432."
+    },
+    {
+      "bid": "b129",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Hubinger, E., Denison, C., Mu, J., Lambert, M., Tong, M., MacDiarmid, M., Lanham, T., Ziegler, D. M., Maxwell, T., Cheng, N., et al. Sleeper agents: Training deceptive llms that persist through safety training. arXiv preprint arXiv:2401.05566, 2024."
+    },
+    {
+      "bid": "b130",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., and Narasimhan, K. Swe-bench: Can language models resolve real-world github issues? arXiv preprint arXiv:2310.06770, 2023."
+    },
+    {
+      "bid": "b131",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Jin, B., Zeng, H., Yue, Z., Wang, D., Zamani, H., and Han, J. Search-r1: Training llms to reason and leverage search engines with reinforcement learning. CoRR, abs/2503.09516, 2025. doi: 10.48550/ARXIV. 2503.09516. URL https://doi.org/10.48550/ arXiv.2503.09516."
+    },
+    {
+      "bid": "b132",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Kotha, S., Springer, J. M., and Raghunathan, A. Understanding catastrophic forgetting in language models via implicit inference. In The Twelfth International Conference on Learning Representations, ICLR 2024, Vienna, Austria, May 7-11, 2024. OpenReview.net, 2024. URL https: //openreview.net/forum?id=VrHiF2hsrm."
+    },
+    {
+      "bid": "b133",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Kumar, A., Raghunathan, A., Jones, R. M., Ma, T., and Liang, P. Fine-tuning can distort pretrained features and underperform out-of-distribution. In The Tenth International Conference on Learning Representations, ICLR 2022, Virtual Event, April 25-29, 2022. OpenReview.net, 2022. URL https://openreview.net/forum? id=UYneFzXSJWh."
+    },
+    {
+      "bid": "b134",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Kumar, A., Zhuang, V., Agarwal, R., Su, Y., Co-Reyes, J. D., Singh, A., Baumli, K., Iqbal, S., Bishop, C., Roelofs, R., Zhang, L. M., McKinney, K., Shrivastava, D., Paduraru, C., Tucker, G., Precup, D., Behbahani, F. M. P., and Faust, A. Training language models to self-correct via reinforcement learning. In The Thirteenth International Conference on Learning Representations, ICLR 2025, Singapore, April 24-28, 2025. OpenReview.net, 2025. URL https: //openreview.net/forum?id=CjwERcAU7w."
+    },
+    {
+      "bid": "b135",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Li, L., Chai, Y., Wang, S., Sun, Y., Tian, H., Zhang, N., and Wu, H. Tool-augmented reward modeling. arXiv preprint arXiv:2310.01045, 2023."
+    },
+    {
+      "bid": "b136",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Li, X., Jiao, W., Jin, J., Dong, G., Jin, J., Wang, Y., Wang, H., Zhu, Y., Wen, J., Lu, Y., and Dou, Z. Deepagent: A general reasoning agent with scalable toolsets. CoRR, abs/2510.21618, 2025a. doi: 10.48550/ARXIV. 2510.21618. URL https://doi.org/10.48550/ arXiv.2510.21618."
+    },
+    {
+      "bid": "b137",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Li, X., Jiao, W., Jin, J., Dong, G., Jin, J., Wang, Y., Wang, H., Zhu, Y., Wen, J.-R., Lu, Y., et al. Deepagent: A general reasoning agent with scalable toolsets. arXiv preprint arXiv:2510.21618, 2025b."
+    },
+    {
+      "bid": "b138",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Lightman, H., Kosaraju, V., Burda, Y., Edwards, H., Baker, B., Lee, T., Leike, J., Schulman, J., Sutskever, I., and Cobbe, K. Let’s verify step by step. In The Twelfth International Conference on Learning Representations, 2023."
+    },
+    {
+      "bid": "b139",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Liu, X., Yu, H., Zhang, H., Xu, Y., Lei, X., Lai, H., Gu, Y., Ding, H., Men, K., Yang, K., et al. Agentbench: Evaluating llms as agents. arXiv preprint arXiv:2308.03688, 2023."
+    },
+    {
+      "bid": "b140",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Luo, Y., Yang, Z., Meng, F., Li, Y., Zhou, J., and Zhang, Y. An empirical study of catastrophic forgetting in large language models during continual fine-tuning. CoRR, abs/2308.08747, 2023. doi: 10.48550/ARXIV. 2308.08747. URL https://doi.org/10.48550/ arXiv.2308.08747."
+    },
+    {
+      "bid": "b141",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Ma, R., Wang, P., Liu, C., Liu, X., Chen, J., Zhang, B., Zhou, X., Du, N., and Li, J. S2 r: Teaching llms to self-verify and self-correct via reinforcement learning. CoRR, abs/2502.12853, 2025. doi: 10.48550/ARXIV. 2502.12853. URL https://doi.org/10.48550/ arXiv.2502.12853."
+    },
+    {
+      "bid": "b142",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Mai, X., Xu, H., Li, Z.-Z., Wang, W., Hu, J., Zhang, Y., Zhang, W., et al. Agent rl scaling law: Agent rl with spontaneous code execution for mathematical problem solving. arXiv preprint arXiv:2505.07773, 2025."
+    },
+    {
+      "bid": "b143",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Merrill, M. A., Shaw, A. G., Carlini, N., Li, B., Raj, H., Bercovich, I., Shi, L., Shin, J. Y., Walshe, T., Buchanan, E. K., et al. Terminal-bench: Benchmarking agents on hard, realistic tasks in command line interfaces. arXiv preprint arXiv:2601.11868, 2026."
+    },
+    {
+      "bid": "b144",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Mu, T., Helyar, A., Heidecke, J., Achiam, J., Vallone, A., Kivlichan, I., Lin, M., Beutel, A., Schulman, J., and Weng, L. Rule based rewards for language model safety. In Globersons, A., Mackey, L., Belgrave, D., Fan, A., Paquet, U., Tomczak, J. M., and Zhang, C. (eds.), Advances in Neural Information Processing Systems 38: Annual Conference on Neural Information Processing Systems 2024, NeurIPS 2024, Vancouver, BC, Canada, December 10 - 15, 2024, 2024."
+    },
+    {
+      "bid": "b145",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Mukherjee, S., Mitra, A., Jawahar, G., Agarwal, S., Palangi, H., and Awadallah, A. Orca: Progressive learning from complex explanation traces of gpt-4. arXiv preprint arXiv:2306.02707, 2023."
+    },
+    {
+      "bid": "b146",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Nakano, R., Hilton, J., Balaji, S., Wu, J., Ouyang, L., Kim, C., Hesse, C., Jain, S., Kosaraju, V., Saunders, W., et al. Webgpt: Browser-assisted question-answering with human feedback. arXiv preprint arXiv:2112.09332, 2021."
+    },
+    {
+      "bid": "b147",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Nguyen, P. M., La, C. D., Nguyen, D. M. H., Chawla, N. V., Nguyen, B. T., and Doan, K. D. The reasoning boundary paradox: How reinforcement learning constrains language models. CoRR, abs/2510.02230, 2025. doi: 10.48550/ARXIV.2510.02230. URL https: //doi.org/10.48550/arXiv.2510.02230."
+    },
+    {
+      "bid": "b148",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C., Mishkin, P., Zhang, C., Agarwal, S., Slama, K., Ray, A., et al. Training language models to follow instructions with human feedback. Advances in neural information processing systems, 35:27730–27744, 2022a."
+    },
+    {
+      "bid": "b149",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C. L., Mishkin, P., Zhang, C., Agarwal, S., Slama, K., Ray, A., Schulman, J., Hilton, J., Kelton, F., Miller, L., Simens, M., Askell, A., Welinder, P., Christiano, P. F., Leike, J., and Lowe, R. Training language models to follow instructions with human feedback. In Koyejo, S., Mohamed, S., Agarwal, A., Belgrave, D., Cho, K., and Oh, A. (eds.), Advances in Neural Information Processing Systems 35: Annual Conference on Neural Information Processing Systems 2022, NeurIPS 2022, New Orleans, LA, USA, November 28 - December 9, 2022, 2022b."
+    },
+    {
+      "bid": "b150",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Qi, Z., Liu, X., Iong, I. L., Lai, H., Sun, X., Zhao, W., Yang, Y., Yang, X., Sun, J., Yao, S., et al. Webrl: Training llm web agents via self-evolving online curriculum reinforcement learning. arXiv preprint arXiv:2411.02337, 2024."
+    },
+    {
+      "bid": "b151",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Rafailov, R., Sharma, A., Mitchell, E., Manning, C. D., Ermon, S., and Finn, C. Direct preference optimization: Your language model is secretly a reward model. In Oh, A., Naumann, T., Globerson, A., Saenko, K., Hardt, M., and Levine, S. (eds.), Advances in Neural Information Processing Systems 36: Annual Conference on Neural Information Processing Systems 2023, NeurIPS 2023, New Orleans, LA, USA, December 10 - 16, 2023, 2023."
+    },
+    {
+      "bid": "b152",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Ramrakhya, R., Chang, M., Puig, X., Desai, R., Kira, Z., and Mottaghi, R. Grounding multimodal llms to embodied agents that ask for help with reinforcement learning. arXiv preprint arXiv:2504.00907, 2025."
+    },
+    {
+      "bid": "b153",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Rando, J. and Tramèr, F. Universal jailbreak backdoors from poisoned human feedback. arXiv preprint arXiv:2311.14455, 2023."
+    },
+    {
+      "bid": "b154",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Ren, Z. Z., Shao, Z., Song, J., Xin, H., Wang, H., Zhao, W., Zhang, L., Fu, Z., Zhu, Q., Yang, D., Wu, Z. F., Gou, Z., Ma, S., Tang, H., Liu, Y., Gao, W., Guo, D., and Ruan, C. Deepseek-prover-v2: Advancing formal mathematical reasoning via reinforcement learning for subgoal decomposition. CoRR, abs/2504.21801, 2025. doi: 10.48550/ARXIV.2504.21801. URL https:// doi.org/10.48550/arXiv.2504.21801."
+    },
+    {
+      "bid": "b155",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Ruan, J., Chen, Y., Zhang, B., Xu, Z., Bao, T., Mao, H., Li, Z., Zeng, X., Zhao, R., et al. Tptu: Task planning and tool usage of large language model-based ai agents. In NeurIPS 2023 Foundation Models for Decision Making Workshop, 2023."
+    },
+    {
+      "bid": "b156",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Sanghi, A., Fu, R., Liu, V., Willis, K., Shayani, H., Khasahmadi, A. H., Sridhar, S., and Ritchie, D. Textcraft: Zeroshot generation of high fidelity and diverse shapes from text. 2022."
+    },
+    {
+      "bid": "b157",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Schulman, J., Wolski, F., Dhariwal, P., Radford, A., and Klimov, O. Proximal policy optimization algorithms. CoRR, abs/1707.06347, 2017. URL http://arxiv. org/abs/1707.06347."
+    },
+    {
+      "bid": "b158",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Shinn, N., Cassano, F., Gopinath, A., Narasimhan, K., and Yao, S. Reflexion: Language agents with verbal reinforcement learning. Advances in Neural Information Processing Systems, 36:8634–8652, 2023."
+    },
+    {
+      "bid": "b159",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Shridhar, M., Yuan, X., Côté, M.-A., Bisk, Y., Trischler, A., and Hausknecht, M. Alfworld: Aligning text and embodied environments for interactive learning. arXiv preprint arXiv:2010.03768, 2020."
+    },
+    {
+      "bid": "b160",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Song, Y., Yin, D., Yue, X., Huang, J., Li, S., and Lin, B. Y. Trial and error: Exploration-based trajectory optimization for LLM agents. CoRR, abs/2403.02502, 2024a. doi: 10.48550/ARXIV.2403.02502. URL https://doi. org/10.48550/arXiv.2403.02502."
+    },
+    {
+      "bid": "b161",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Song, Y., Yin, D., Yue, X., Huang, J., Li, S., and Lin, B. Y. Trial and error: Exploration-based trajectory optimization for llm agents. arXiv preprint arXiv:2403.02502, 2024b."
+    },
+    {
+      "bid": "b162",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Sun, Y., Hu, S., Zhou, G., Zheng, K., Hajishirzi, H., Dziri, N., and Song, D. Omega: Can llms reason outside the box in math? evaluating exploratory, compositional, and transformative generalization. arXiv preprint arXiv:2506.18880, 2025."
+    },
+    {
+      "bid": "b163",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Sutton, R. S., Barto, A. G., et al. Reinforcement learning: An introduction, volume 1. MIT press Cambridge, 1998."
+    },
+    {
+      "bid": "b164",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Sutton, R. S., McAllester, D., Singh, S., and Mansour, Y. Policy gradient methods for reinforcement learning with function approximation. Advances in neural information processing systems, 12, 1999."
+    },
+    {
+      "bid": "b165",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Tan, W., Zhang, W., Xu, X., Xia, H., Ding, Z., Li, B., Zhou, B., Yue, J., Jiang, J., Li, Y., et al. Cradle: Empowering foundation agents towards general computer control. arXiv preprint arXiv:2403.03186, 2024."
+    },
+    {
+      "bid": "b166",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Team, Q. Qwen2.5: A party of foundation models, September 2024. URL https://qwenlm.github.io/ blog/qwen2.5/."
+    },
+    {
+      "bid": "b167",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Tian, H., Hamedmoghadam, H., Shorten, R., and Ferraro, P. Reinforcement learning with adaptive regularization for safe control of critical systems. Advances in Neural Information Processing Systems, 37:2528–2557, 2024."
+    },
+    {
+      "bid": "b168",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Tu, C., Zhang, X., Weng, R., Li, R., Zhang, C., Bai, Y., Yan, H., Wang, J., and Cai, X. A survey on LLM mid-training. CoRR, abs/2510.23081, 2025. doi: 10.48550/ARXIV. 2510.23081. URL https://doi.org/10.48550/ arXiv.2510.23081."
+    },
+    {
+      "bid": "b169",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Uesato, J., Kushman, N., Kumar, R., Song, F., Siegel, N., Wang, L., Creswell, A., Irving, G., and Higgins, I. Solving math word problems with process-and outcome-based feedback. arXiv preprint arXiv:2211.14275, 2022."
+    },
+    {
+      "bid": "b170",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Wang, G., Xie, Y., Jiang, Y., Mandlekar, A., Xiao, C., Zhu, Y., Fan, L., and Anandkumar, A. Voyager: An openended embodied agent with large language models. arXiv preprint arXiv:2305.16291, 2023."
+    },
+    {
+      "bid": "b171",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Wang, H., Hao, S., Dong, H., Zhang, S., Bao, Y., Yang, Z., and Wu, Y. Offline reinforcement learning for llm multi-step reasoning. In Findings of the Association for Computational Linguistics: ACL 2025, pp. 8881–8893, 2025a."
+    },
+    {
+      "bid": "b172",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Wang, H., Leong, C. T., Wang, J., Wang, J., and Li, W. SPA-RL: reinforcing LLM agents via stepwise progress attribution. CoRR, abs/2505.20732, 2025b. doi: 10.48550/ARXIV.2505.20732. URL https://doi. org/10.48550/arXiv.2505.20732."
+    },
+    {
+      "bid": "b173",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Wang, X., Antoniades, A., Elazar, Y., Amayuelas, A., Albalak, A., Zhang, K., and Wang, W. Y. Generalization vs memorization: Tracing language models’ capabilities back to pretraining data. arXiv preprint arXiv:2407.14985, 2024."
+    },
+    {
+      "bid": "b174",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Xi, Z., Chen, W., Guo, X., He, W., Ding, Y., Hong, B., Zhang, M., Wang, J., Jin, S., Zhou, E., et al. The rise and potential of large language model based agents: A survey. Science China Information Sciences, 68(2):121101, 2025a."
+    },
+    {
+      "bid": "b175",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Xi, Z., Ding, Y., Chen, W., Hong, B., Guo, H., Wang, J., Guo, X., Yang, D., Liao, C., He, W., et al. Agentgym: Evaluating and training large language model-based agents across diverse environments. In Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pp. 27914– 27961, 2025b."
+    },
+    {
+      "bid": "b176",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Xi, Z., Huang, J., Liao, C., Huang, B., Guo, H., Liu, J., Zheng, R., Ye, J., Zhang, J., Chen, W., He, W., Ding, Y., Li, G., Chen, Z., Du, Z., Yao, X., Xu, Y., Chen, J., Gui, T., Wu, Z., Zhang, Q., Huang, X., and Jiang, Y. Agentgym-rl: Training LLM agents for longhorizon decision making through multi-turn reinforcement learning. CoRR, abs/2509.08755, 2025c. doi: 10.48550/ARXIV.2509.08755. URL https://doi. org/10.48550/arXiv.2509.08755."
+    },
+    {
+      "bid": "b177",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Xu, C., Sun, Q., Zheng, K., Geng, X., Zhao, P., Feng, J., Tao, C., and Jiang, D. Wizardlm: Empowering large language models to follow complex instructions. arXiv preprint arXiv:2304.12244, 2023."
+    },
+    {
+      "bid": "b178",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Yao, S., Chen, H., Yang, J., and Narasimhan, K. Webshop: Towards scalable real-world web interaction with grounded language agents. Advances in Neural Information Processing Systems, 35:20744–20757, 2022a."
+    },
+    {
+      "bid": "b179",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K. R., and Cao, Y. React: Synergizing reasoning and acting in language models. In The eleventh international conference on learning representations, 2022b."
+    },
+    {
+      "bid": "b180",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Yu, Q., Zhang, Z., Zhu, R., Yuan, Y., Zuo, X., Yue, Y., Dai, W., Fan, T., Liu, G., Liu, L., et al. Dapo: An open-source llm reinforcement learning system at scale. arXiv preprint arXiv:2503.14476, 2025."
+    },
+    {
+      "bid": "b181",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zan, D., Huang, Z., Liu, W., Chen, H., Zhang, L., Xin, S., Chen, L., Liu, Q., Zhong, X., Li, A., et al. Multi-swebench: A multilingual benchmark for issue resolving. arXiv preprint arXiv:2504.02605, 2025."
+    },
+    {
+      "bid": "b182",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zeng, Y., Cui, X., Jin, X., Liu, G., Sun, Z., Li, D., Yang, N., Hao, J., Zhang, H., and Wang, J. Evolving llms’"
+    },
+    {
+      "bid": "b183",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "self-refinement capability via iterative preference optimization. arXiv preprint arXiv:2502.05605, 2025a."
+    },
+    {
+      "bid": "b184",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zeng, Y., Ding, X., Hou, Y., Wang, Y., Du, L., Dai, J., Ding, Q., Tang, D., Tu, D., Liu, W., Qin, B., and Liu, T. Tool zero: Training tool-augmented llms via pure RL from scratch. CoRR, abs/2511.01934, 2025b. doi: 10.48550/ARXIV.2511.01934. URL https://doi. org/10.48550/arXiv.2511.01934."
+    },
+    {
+      "bid": "b185",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zhai, S., Bai, H., Lin, Z., Pan, J., Tong, P., Zhou, Y., Suhr, A., Xie, S., LeCun, Y., Ma, Y., et al. Fine-tuning large vision-language models as decision-making agents via reinforcement learning. Advances in neural information processing systems, 37:110935–110971, 2024."
+    },
+    {
+      "bid": "b186",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zhai, Y., Yang, T., Xu, K., Feng, D., Yang, C., Ding, B., and Wang, H. Enhancing decision-making for llm agents via step-level q-value models. In Proceedings of the AAAI Conference on Artificial Intelligence, volume 39, pp. 27161–27169, 2025."
+    },
+    {
+      "bid": "b187",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zhang, C., Neubig, G., and Yue, X. On the interplay of pre-training, mid-training, and RL on reasoning language models. CoRR, abs/2512.07783, 2025a. doi: 10.48550/ ARXIV.2512.07783. URL https://doi.org/10. 48550/arXiv.2512.07783."
+    },
+    {
+      "bid": "b188",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zhang, E., Yan, X., Lin, W., Zhang, T., and Qianchun, L. Learning like humans: Advancing llm reasoning capabilities via adaptive difficulty curriculum learning and expert-guided self-reformulation. In Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing, pp. 6630–6644, 2025b."
+    },
+    {
+      "bid": "b189",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zhang, M. J. Q., Knox, W. B., and Choi, E. Modeling future conversation turns to teach llms to ask clarifying questions. In The Thirteenth International Conference on Learning Representations, ICLR 2025, Singapore, April 24-28, 2025. OpenReview.net, 2025c. URL https:// openreview.net/forum?id=cwuSAR7EKd."
+    },
+    {
+      "bid": "b190",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zhang, Z., Dong, Q., Zhang, Q., Zhao, J., Zhou, E., Xi, Z., Jin, S., Fan, X., Zhou, Y., Wu, M., et al. Why reinforcement fine-tuning enables mllms preserve prior knowledge better: A data perspective. arXiv preprint arXiv:2506.23508, 2025d."
+    },
+    {
+      "bid": "b191",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zhao, H., Chen, H., Yang, F., Liu, N., Deng, H., Cai, H., Wang, S., Yin, D., and Du, M. Explainability for large language models: A survey. ACM Trans. Intell. Syst. Technol., 15(2):20:1–20:38, 2024. doi: 10.1145/3639372. URL https://doi.org/10.1145/3639372."
+    },
+    {
+      "bid": "b192",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., et al. Webarena: A realistic web environment for building autonomous agents. arXiv preprint arXiv:2307.13854, 2023."
+    },
+    {
+      "bid": "b193",
+      "kind": "heading",
+      "section": "A. Limitations and Future Work",
+      "page": 14,
+      "text": "A. Limitations and Future Work"
+    },
+    {
+      "bid": "b194",
+      "kind": "text",
+      "section": "A. Limitations and Future Work",
+      "page": 14,
+      "text": "This paper adopts a new perspective to investigate how reinforcement fine-tuning affects the generalization ability of LLM agents. Our experiments focus on the Qwen2.5 family and yield extensive empirical results together with substantive insights. Despite this progress, important challenges remain. First, we rely on default training/evaluation protocols and hyperparameter choices, without exhaustive tuning; more careful optimization may bring new findings. Second, we adopt GRPO—the most commonly used RL algorithm for LLM agents at present—rather than other approaches such as REINFORCE++ (Hu, 2025) or DAPO (Yu et al., 2025); we leave these for future work. Additionally, due to computational constraints, our sequential multi-environment training study does not enumerate all possible environment orderings; instead, we evaluate a small set of representative sequence. Although these experiments already reveal important insights, a broader and more fine-grained investigation of ordering effects is left for future work and may further substantiate our findings."
+    },
+    {
+      "bid": "b195",
+      "kind": "heading",
+      "section": "B. Dataset Details",
+      "page": 14,
+      "text": "B. Dataset Details"
+    },
+    {
+      "bid": "b196",
+      "kind": "text",
+      "section": "B. Dataset Details",
+      "page": 14,
+      "text": "We select five representative agent environments, including WebShop (Yao et al., 2022a), SearchQA (Dunn et al., 2017), TextCraft (Sanghi et al., 2022), AlfWorld (Shridhar et al., 2020), and BabyAI (Chevalier-Boisvert et al., 2018). The characteristics of each environment are shown in Table 1 in Section 3.2. Here, we provide their detailed types and action spaces in Table 4."
+    },
+    {
+      "bid": "b197",
+      "kind": "caption",
+      "section": "B Dataset Details",
+      "page": 14,
+      "text": "Table 4. Detailed action spaces for each environment.",
+      "label": "Table 4"
+    },
+    {
+      "bid": "b198",
+      "kind": "table",
+      "section": "B Dataset Details",
+      "page": 14,
+      "text": "Table 4\nEnvironment       Types         Action Spaces\n WebShop       Web Navigation   search, click\n SearchQA       Q&A Search      search, answer\n TextCraft    Text-based Game   get, craft, inventory\n AlfWorld        Household      go to, open, close, take from, put in/on, use, heat, cool, clean, slice, inventory, look, examine\n  BabyAI         Embodied       turn right, turn left, move forward, go to, go through, toggle and go through, toggle, pickup,\n                                drop, check available actions",
+      "label": "Table 4"
+    },
+    {
+      "bid": "b199",
+      "kind": "text",
+      "section": "B. Dataset Details",
+      "page": 14,
+      "text": "Our data is sourced from AgentGym (Xi et al., 2025b). Following practice in previous work (Bengio et al., 2009; Mukherjee et al., 2023), we categorize the tasks U into easy and hard difficulty levels (denoted as U easy and U hard ) based on the avg@8 results of the Qwen2.5-7B-Instruct model, while ensuring a balanced distribution of data between the two difficulty levels. The same categorization is applied to the test set. Detailed statistics for each environment are provided in Table 5."
+    },
+    {
+      "bid": "b200",
+      "kind": "caption",
+      "section": "B Dataset Details",
+      "page": 14,
+      "text": "Table 5. Detailed data statistics for each environment.",
+      "label": "Table 5"
+    },
+    {
+      "bid": "b201",
+      "kind": "table",
+      "section": "B Dataset Details",
+      "page": 14,
+      "text": "Table 5\nTraining dataset        Testing dataset\nEnvironment\n              easy   hard      all   easy hard       all\n WebShop      2104   1826    3930     84     116    200\n SearchQA     1960   2040    4000    120     280    400\n TextCraft     235    209     444     57      43    100\n AlfWorld     1267   1153    2420     55     145    200\n  BabyAI       398    412     810     52      38     90",
+      "label": "Table 5"
+    },
+    {
+      "bid": "b202",
+      "kind": "heading",
+      "section": "C. Detailed Algorithm of GRPO",
+      "page": 14,
+      "text": "C. Detailed Algorithm of GRPO"
+    },
+    {
+      "bid": "b203",
+      "kind": "text",
+      "section": "C. Detailed Algorithm of GRPO",
+      "page": 14,
+      "text": "Group Relative Policy Optimization (GRPO) is an efficient online reinforcement learning algorithm tailored for LLMs. It eliminates the need for a separate critic network typically required in PPO, thereby reducing computational overhead. Instead, GRPO estimates the baseline using group relative advantages to significantly reduce gradient variance."
+    },
+    {
+      "bid": "b204",
+      "kind": "text",
+      "section": "C. Detailed Algorithm of GRPO",
+      "page": 14,
+      "text": "Specifically, for each input query q (derived from u), GRPO samples a group of outputs {y 1 , y 2 , . . . , y G } from the old policy π θ old and obtains their corresponding rewards {R 1 , R 2 , . . . , R G }. The advantage A i for each output is calculated by normalizing the rewards within the group:"
+    },
+    {
+      "bid": "b205",
+      "kind": "text",
+      "section": "C. Detailed Algorithm of GRPO",
+      "page": 14,
+      "text": "A_i = (r_i − mean({R₁,…,R_G})) / std({R₁,…,R_G})",
+      "label": "Equation 4"
+    },
+    {
+      "bid": "b206",
+      "kind": "text",
+      "section": "C. Detailed Algorithm of GRPO",
+      "page": 15,
+      "text": "Finally, GRPO updates the policy by maximizing the following surrogate objective, which incorporates PPO-style clipping (Schulman et al., 2017) and a KL divergence penalty to ensure training stability:"
+    },
+    {
+      "bid": "b207",
+      "kind": "text",
+      "section": "C. Detailed Algorithm of GRPO",
+      "page": 15,
+      "text": "J_GRPO(θ) = E[(1/G) ∑_{i=1}^G (min(r_i(θ)A_i, clip(r_i(θ),1−ε,1+ε)A_i) − βD_KL)]",
+      "label": "Equation 5"
+    },
+    {
+      "bid": "b208",
+      "kind": "text",
+      "section": "C. Detailed Algorithm of GRPO",
+      "page": 15,
+      "text": "where r i (θ) = π θ π θ (y (y i |q) denotes the probability ratio between the new and old policies, {y i } G i=1 ∼ π θ old (q) represents the i |q) old outputs y i sampled from the old policy π θ old given the query q, ϵ is the clipping parameter, and β is the coefficient for the KL divergence term."
+    },
+    {
+      "bid": "b209",
+      "kind": "heading",
+      "section": "D. Stability of Our Results",
+      "page": 15,
+      "text": "D. Stability of Our Results"
+    },
+    {
+      "bid": "b210",
+      "kind": "text",
+      "section": "D. Stability of Our Results",
+      "page": 15,
+      "text": "Taking the generalization results of Qwen2.5-3B-Instruct across different environments as an example, we report the confidence intervals in Table 6, demonstrating the stability of our conclusions."
+    },
+    {
+      "bid": "b211",
+      "kind": "caption",
+      "section": "D Stability",
+      "page": 15,
+      "text": "Table 6. Confidence intervals for results of generalization across different environments.",
+      "label": "Table 6"
+    },
+    {
+      "bid": "b212",
+      "kind": "table",
+      "section": "D Stability",
+      "page": 15,
+      "text": "Table 6\nModels            WebShop        SearchQA       TextCraft      AlfWorld        BabyAI\n train w/ WebShop     87.86 ± 0.18   25.84 ± 0.47   18.50 ± 1.50   23.06 ± 0.96   70.91 ± 0.48\ntrain w/ SearchQA     22.97 ± 1.23   41.78 ± 0.20   22.75 ± 1.50   12.13 ± 0.25   65.72 ± 2.81\n train w/ TextCraft   14.46 ± 0.26   22.16 ± 0.38   73.88 ± 1.00   11.00 ± 0.63   63.73 ± 1.04\n train w/ AlfWorld    21.86 ± 0.35   23.50 ± 1.05   24.88 ± 2.06   91.81 ± 0.41   64.68 ± 1.59\n  train w/ BabyAI     28.36 ± 0.65   22.63 ± 0.83   16.75 ± 0.96    4.50 ± 0.41   86.55 ± 1.03",
+      "label": "Table 6"
+    },
+    {
+      "bid": "b213",
+      "kind": "heading",
+      "section": "E. Ablation Study",
+      "page": 15,
+      "text": "E. Ablation Study"
+    },
+    {
+      "bid": "b214",
+      "kind": "text",
+      "section": "E. Ablation Study",
+      "page": 15,
+      "text": "We conduct ablation experiments on Qwen2.5-7B-Instruct to study the effects of the learning rate and rollout n (set to 1e − 6 and 8 in main experiments), and also evaluate stopping at different training steps (set to 200 in main experiments). The results in Table 7 show that different hyperparameter settings have only a small effect. Although more sufficient training and more careful hyperparameter tuning may lead to better performance, they do not affect our overall conclusions."
+    },
+    {
+      "bid": "b215",
+      "kind": "caption",
+      "section": "E Ablation Study",
+      "page": 15,
+      "text": "Table 7. Results under varying learning rate (1e-6, 2e-6 and 5e-7), rollout n (8 and 4), and stopping steps (100, 150 and 200).",
+      "label": "Table 7"
+    },
+    {
+      "bid": "b216",
+      "kind": "table",
+      "section": "E Ablation Study",
+      "page": 15,
+      "text": "Table 7 (train w/ WebShop)\nModels learning rate rollout n stopping steps WebShop SearchQA TextCraft AlfWorld BabyAI Avg.\n1 × 10−6 8 200 86.50 33.28 40.75 24.13 79.21 52.8\n2 × 10−6 8 200 86.09 30.50 36.00 25.41 78.17 51.2\n5 × 10−7 8 200 82.86 33.66 33.50 25.94 76.28 50.5\n1 × 10−6 4 200 84.03 31.87 37.50 24.56 78.69 51.3\n1 × 10−6 8 150 85.59 34.03 38.00 23.75 78.18 51.9\n1 × 10−6 8 100 86.13 34.00 36.13 23.63 77.24 51.4",
+      "label": "Table 7 (train w/ WebShop)"
+    },
+    {
+      "bid": "b217",
+      "kind": "table",
+      "section": "E Ablation Study",
+      "page": 15,
+      "text": "Table 7 (train w/ SearchQA)\nModels learning rate rollout n stopping steps WebShop SearchQA TextCraft AlfWorld BabyAI Avg.\n1 × 10−6 8 200 47.07 46.12 35.25 16.75 80.33 45.1\n2 × 10−6 8 200 44.31 40.10 29.88 20.38 77.70 42.5\n5 × 10−7 8 200 42.51 40.22 35.38 23.25 75.70 43.4\n1 × 10−6 4 200 48.53 42.19 33.50 17.12 78.25 43.9\n1 × 10−6 8 150 44.99 44.00 37.63 20.75 80.02 45.5\n1 × 10−6 8 100 41.65 38.97 36.62 23.31 78.15 43.7",
+      "label": "Table 7 (train w/ SearchQA)"
+    },
+    {
+      "bid": "b218",
+      "kind": "heading",
+      "section": "F. Experiments of More Algorithms",
+      "page": 15,
+      "text": "F. Experiments of More Algorithms"
+    },
+    {
+      "bid": "b219",
+      "kind": "text",
+      "section": "F. Experiments of More Algorithms",
+      "page": 15,
+      "text": "To evaluate the generalization across different algorithms, we conduct experiments using REINFORCE++ (Hu, 2025). The results of cross-environment generalization, presented in Table 8, indicate that REINFORCE++ improves performance in the"
+    },
+    {
+      "bid": "b220",
+      "kind": "text",
+      "section": "F. Experiments of More Algorithms",
+      "page": 16,
+      "text": "held-in environment. In terms of cross-environment generalization, REINFORCE++ still demonstrates a moderate transfer capability, although its performance remains inferior to that of GRPO. These findings are consistent with prior studies (Xi et al., 2025c; Zhang et al., 2025a; Hu et al., 2025), and they also constitute one of the main reasons why we chose GRPO."
+    },
+    {
+      "bid": "b221",
+      "kind": "caption",
+      "section": "F More Algorithms",
+      "page": 16,
+      "text": "Table 8. Comparison of cross-environment generalization performance between REINFORCE++ and GRPO.",
+      "label": "Table 8"
+    },
+    {
+      "bid": "b222",
+      "kind": "table",
+      "section": "F More Algorithms",
+      "page": 16,
+      "text": "Table 8\nModels Method TextCraft AlfWorld BabyAI\nbase model - 33.63 26.56 67.00\nTextCraft | REINFORCE++ 48.25 22.63 71.04\nTextCraft | GRPO 80.88 31.50 77.95\nAlfWorld | REINFORCE++ 34.88 45.44 69.86\nAlfWorld | GRPO 36.13 92.00 72.91\nBabyAI | REINFORCE++ 36.25 21.44 73.68\nBabyAI | GRPO 39.25 28.13 88.79",
+      "label": "Table 8"
+    },
+    {
+      "bid": "b223",
+      "kind": "text",
+      "section": "F. Experiments of More Algorithms",
+      "page": 16,
+      "text": "In addition, we validate the REINFORCE++ algorithm in the BabyAI environment. The results in Table 9 show that REINFORCE++ exhibits patterns consistent with GRPO: it demonstrates strong transferability across varying difficulty levels, and the integration of curriculum learning further improves its performance."
+    },
+    {
+      "bid": "b224",
+      "kind": "caption",
+      "section": "F More Algorithms",
+      "page": 16,
+      "text": "Table 9. Comparison of cross-task generalization performance in BabyAI environment between REINFORCE++ and GRPO.",
+      "label": "Table 9"
+    },
+    {
+      "bid": "b225",
+      "kind": "table",
+      "section": "F More Algorithms",
+      "page": 16,
+      "text": "Table 9\nModels           easy    hard     all\nbase model       80.96   47.90   67.00\ntrain w/ Ueasy   89.04   60.17   76.85\ntrain w/ Uhard   91.44   63.03   79.44\nUeasy + Uhard    93.84   69.44   83.54",
+      "label": "Table 9"
+    },
+    {
+      "bid": "b226",
+      "kind": "heading",
+      "section": "G. Comparison with More Post-training Strategies",
+      "page": 16,
+      "text": "G. Comparison with More Post-training Strategies"
+    },
+    {
+      "bid": "b227",
+      "kind": "text",
+      "section": "G. Comparison with More Post-training Strategies",
+      "page": 16,
+      "text": "To compare with other post-training strategies, we conduct experiments on Qwen2.5-7B-Instruct using SFT. Results in Table 10 indicate that GRPO outperforms SFT on held-in environments and exhibits better generalization performance on held-out environments, further validating the advantages of RFT."
+    },
+    {
+      "bid": "b228",
+      "kind": "caption",
+      "section": "G Post-training Strategies",
+      "page": 16,
+      "text": "Table 10. Comparison of cross-environment generalization performance between RFT and SFT.",
+      "label": "Table 10"
+    },
+    {
+      "bid": "b229",
+      "kind": "table",
+      "section": "G Post-training Strategies",
+      "page": 16,
+      "text": "Table 10\nModels Method WebShop SearchQA TextCraft AlfWorld BabyAI ∆Held-In ∆Held-Out\nbase model - 28.59 31.19 33.63 26.56 67.00 − −\nWebShop | SFT 77.46 23.63 10.13 1.00 32.51 +48.87 −22.78\nWebShop | GRPO 86.50 33.28 40.75 24.13 79.21 +57.91 + 4.75\nTextCraft | SFT 10.99 23.84 70.25 2.69 62.67 +36.62 −13.29\nTextCraft | GRPO 38.30 32.19 80.88 31.50 77.95 +47.25 + 6.65",
+      "label": "Table 10"
+    },
+    {
+      "bid": "b230",
+      "kind": "heading",
+      "section": "H. Detailed Results of Sequential Cross-Environment Training",
+      "page": 16,
+      "text": "H. Detailed Results of Sequential Cross-Environment Training"
+    },
+    {
+      "bid": "b231",
+      "kind": "text",
+      "section": "H. Detailed Results of Sequential Cross-Environment Training",
+      "page": 16,
+      "text": "Figure 3 in Section 6 illustrates the training dynamics for 8 two-stage sequential training configurations. Here, we present the dynamics for the remaining 12 pairs in Figure 7. Additionally, detailed final results are reported in Table 11."
+    },
+    {
+      "bid": "b232",
+      "kind": "heading",
+      "section": "I. Detailed Results of Average Turns and Generated Tokens in Different Environment",
+      "page": 16,
+      "text": "I. Detailed Results of Average Turns and Generated Tokens in Different Environment"
+    },
+    {
+      "bid": "b233",
+      "kind": "text",
+      "section": "I. Detailed Results of Average Turns and Generated Tokens in Different Environment",
+      "page": 16,
+      "text": "Figure 2 in section 4 reports the average number of interaction turns and generated tokens across different environments. The more detailed results are reported in Figure 8."
+    },
+    {
+      "bid": "b234",
+      "kind": "heading",
+      "section": "J. Failure Mode Analysis",
+      "page": 16,
+      "text": "J. Failure Mode Analysis"
+    },
+    {
+      "bid": "b235",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 16,
+      "text": "Through detailed analysis, we summarize 8 common error types:"
+    },
+    {
+      "bid": "b236",
+      "kind": "other",
+      "section": "H Sequential Cross-Environment Training",
+      "page": 17,
+      "text": "Figure 7\n100\n\n                   50                      Eval on AW                        Eval on AW                         Eval on AW                        Eval on AW\n                                           Eval on WS                        Eval on TC                         Eval on BA                        Eval on SQ\n\n                    0   train w/ AW    train w/ WS        train w/ AW     train w/ TC        train w/ AW     train w/ BA       train w/ AW     train w/ SQ\n\n                  100\n\n\n\nPerformance (%)\n                   50                      Eval on BA                         Eval on BA                        Eval on BA                         Eval on BA\n                                           Eval on WS                         Eval on TC                        Eval on AW                         Eval on SQ\n\n                    0   train w/ BA    train w/ WS        train w/ BA     train w/ TC        train w/ BA    train w/ AW        train w/ BA     train w/ SQ\n\n                  100\n\n                   50                      Eval on SQ                         Eval on SQ                        Eval on SQ                         Eval on SQ\n                                           Eval on WS                         Eval on TC                        Eval on AW                         Eval on BA\n\n                    0   train w/ SQ     train w/ WS       train w/ SQ     train w/ TC        train w/ SQ     train w/ AW       train w/ SQ     train w/ BA\n                            100     200     300     400       100     200     300     400        100     200     300     400       100     200     300     400\n                                                                                    Training Steps",
+      "label": "Figure 7"
+    },
+    {
+      "bid": "b237",
+      "kind": "caption",
+      "section": "H Sequential Cross-Environment Training",
+      "page": 17,
+      "text": "Figure 7. Training dynamics of forgetting and transfer in other sequential two-stage cross-environment training with Qwen2.5-7B-Instruct, where blue and red denote the upstream environment and the downstream environment, respectively.",
+      "label": "Figure 7"
+    },
+    {
+      "bid": "b238",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 17,
+      "text": "1. Instruction Misinterpretation: The agent fails to understand the prompt correctly, does not follow the instructions as indicated, or generates the wrong answer format."
+    },
+    {
+      "bid": "b239",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 17,
+      "text": "2. Guessing or Fabrication: The agent relies too heavily on internal parameters or makes unsupported guesses, instead of utilizing environmental tools to gather necessary external information."
+    },
+    {
+      "bid": "b240",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 17,
+      "text": "3. Action Execution Failure: The agent generates actions that cannot be interpreted by the environment or do not correspond to specific objects within the environment."
+    },
+    {
+      "bid": "b241",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 17,
+      "text": "4. Constraint Prioritization Failure: The agent recognizes multiple constraints in the instructions but fails to evaluate their relative importance correctly, resulting in the violation of core constraints in favor of secondary ones."
+    },
+    {
+      "bid": "b242",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 17,
+      "text": "5. Confirmation Bias: The agent becomes confident that it has found the correct answer or completed key steps, but does not proceed with further verification. Alternatively, it may forcefully apply other clues or validate erroneous information from the prompt."
+    },
+    {
+      "bid": "b243",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 17,
+      "text": "6. State or Memory Inconsistency: The agent exhibits contradictions over time, forgetting tools it has recently invoked or results it has obtained. Completed steps may be repeated unnecessarily."
+    },
+    {
+      "bid": "b244",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 17,
+      "text": "7. Logic or Numerical Deficit: The agent makes errors in logical or numerical reasoning."
+    },
+    {
+      "bid": "b245",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 17,
+      "text": "8. Termination Protocol Failure: The agent fails to issue the environment-specific termination command or prematurely terminates before completing the task."
+    },
+    {
+      "bid": "b246",
+      "kind": "text",
+      "section": "J. Failure Mode Analysis",
+      "page": 17,
+      "text": "The results of both in-domain and out-of-domain evaluations are discussed in Section 7. Here, we present a detailed error classification in Figure 9."
+    },
+    {
+      "bid": "b247",
+      "kind": "heading",
+      "section": "K. Case Study",
+      "page": 17,
+      "text": "K. Case Study"
+    },
+    {
+      "bid": "b248",
+      "kind": "text",
+      "section": "K. Case Study",
+      "page": 17,
+      "text": "In this section, we present specific case studies. It is worth noting that while all interactions are inherently text-based, we provide visualizations for selected cases to enhance clarity. Additionally, due to the excessive number of interaction turns, we omit the majority of intermediate steps, highlighting only the pivotal moments in the figures."
+    },
+    {
+      "bid": "b249",
+      "kind": "text",
+      "section": "K. Case Study",
+      "page": 17,
+      "text": "Figure 10 illustrates a case where a model trained on SearchQA is evaluated on WebShop, comparing its generated trajectory against that of the base model on the same task. As observed in the case, the base model tends to blindly input the entire"
+    },
+    {
+      "bid": "b250",
+      "kind": "caption",
+      "section": "H Sequential Cross-Environment Training",
+      "page": 18,
+      "text": "Table 11. Results of sequential training across different environments with Qwen2.5-7B-Instruct model.",
+      "label": "Table 11"
+    },
+    {
+      "bid": "b251",
+      "kind": "table",
+      "section": "H Sequential Cross-Environment Training",
+      "page": 18,
+      "text": "Table 11 (Base model)\nTraining sequence | WebShop | SearchQA | TextCraft | AlfWorld | BabyAI\nBase model | 28.59 | 31.19 | 33.63 | 26.56 | 67.00",
+      "label": "Table 11 (Base model)"
+    },
+    {
+      "bid": "b252",
+      "kind": "table",
+      "section": "H Sequential Cross-Environment Training",
+      "page": 18,
+      "text": "Table 11 (WebShop)\nTraining sequence | WebShop | SearchQA | TextCraft | AlfWorld | BabyAI\nWebShop | 86.50 | 33.28 | 40.75 | 24.13 | 79.21\nWebShop + SearchQA | 85.08 | 41.44 | 44.63 | 17.81 | 78.88\nWebShop + TextCraft | 86.32 | 36.81 | 82.50 | 26.63 | 81.68\nWebShop + AlfWorld | 85.99 | 34.22 | 43.75 | 90.69 | 76.34\nWebShop + BabyAI | 86.38 | 33.97 | 49.25 | 25.50 | 87.74",
+      "label": "Table 11 (WebShop)"
+    },
+    {
+      "bid": "b253",
+      "kind": "table",
+      "section": "H Sequential Cross-Environment Training",
+      "page": 18,
+      "text": "Table 11 (SearchQA)\nTraining sequence | WebShop | SearchQA | TextCraft | AlfWorld | BabyAI\nSearchQA | 47.07 | 46.12 | 35.25 | 16.75 | 80.33\nSearchQA + WebShop | 80.35 | 46.16 | 34.50 | 18.44 | 78.59\nSearchQA + TextCraft | 49.31 | 46.19 | 78.63 | 26.06 | 78.03\nSearchQA + AlfWorld | 39.42 | 42.92 | 41.00 | 94.00 | 81.29\nSearchQA + BabyAI | 44.36 | 45.44 | 25.00 | 14.06 | 89.62",
+      "label": "Table 11 (SearchQA)"
+    },
+    {
+      "bid": "b254",
+      "kind": "table",
+      "section": "H Sequential Cross-Environment Training",
+      "page": 18,
+      "text": "Table 11 (TextCraft)\nTraining sequence | WebShop | SearchQA | TextCraft | AlfWorld | BabyAI\nTextCraft | 38.30 | 32.19 | 80.88 | 31.50 | 77.95\nTextCraft + WebShop | 84.33 | 34.59 | 77.00 | 18.31 | 78.44\nTextCraft + SearchQA | 39.17 | 43.16 | 71.63 | 19.69 | 78.97\nTextCraft + AlfWorld | 42.04 | 31.56 | 76.50 | 90.38 | 62.19\nTextCraft + BabyAI | 23.00 | 33.37 | 74.88 | 22.81 | 87.55",
+      "label": "Table 11 (TextCraft)"
+    },
+    {
+      "bid": "b255",
+      "kind": "table",
+      "section": "H Sequential Cross-Environment Training",
+      "page": 18,
+      "text": "Table 11 (AlfWorld)\nTraining sequence | WebShop | SearchQA | TextCraft | AlfWorld | BabyAI\nAlfWorld | 34.31 | 29.59 | 36.13 | 92.00 | 72.91\nAlfWorld + WebShop | 82.95 | 31.50 | 35.88 | 87.75 | 49.65\nAlfWorld + SearchQA | 53.04 | 44.66 | 43.50 | 90.63 | 77.86\nAlfWorld + TextCraft | 50.31 | 30.81 | 76.00 | 91.19 | 77.01\nAlfWorld + BabyAI | 25.68 | 28.31 | 39.25 | 85.56 | 75.59",
+      "label": "Table 11 (AlfWorld)"
+    },
+    {
+      "bid": "b256",
+      "kind": "table",
+      "section": "H Sequential Cross-Environment Training",
+      "page": 18,
+      "text": "Table 11 (BabyAI)\nTraining sequence | WebShop | SearchQA | TextCraft | AlfWorld | BabyAI\nBabyAI | 10.25 | 29.41 | 39.25 | 28.13 | 88.79\nBabyAI + WebShop | 83.60 | 30.19 | 36.38 | 33.38 | 90.66\nBabyAI + SearchQA | 33.71 | 38.84 | 40.63 | 24.06 | 89.37\nBabyAI + TextCraft | 17.95 | 33.37 | 86.00 | 29.31 | 88.60\nBabyAI + AlfWorld | 13.60 | 29.88 | 41.25 | 92.50 | 89.32",
+      "label": "Table 11 (BabyAI)"
+    },
+    {
+      "bid": "b257",
+      "kind": "text",
+      "section": "K. Case Study",
+      "page": 18,
+      "text": "content of the instruction into the search bar, resulting in the retrieval of numerous irrelevant items. Furthermore, the base model exhibits incoherent decision-making under multiple constraints and struggles to accurately extract key information from the voluminous HTML content returned by the environment, leading to the selection of items from incorrect categories. In contrast, the model trained on SearchQA learns to formulate more flexible search queries, as well as perform efficient information extraction from complex results, thereby enabling it to successfully retrieve key information and select the correct item."
+    },
+    {
+      "bid": "b258",
+      "kind": "text",
+      "section": "K. Case Study",
+      "page": 18,
+      "text": "Figure 11 highlights a key reason why agents struggle to generalize to SearchQA, using model trained on AlfWorld as a case study. Although both models fail in their initial attempts, the model trained on SearchQA demonstrates the ability to refine its search queries to achieve greater precision. This capability proves difficult to transfer from other environments, e.g., the model trained on AlfWorld falls into a repetitive loop of the same searches and answers, consequently failing to resolve the task."
+    },
+    {
+      "bid": "b259",
+      "kind": "text",
+      "section": "K. Case Study",
+      "page": 18,
+      "text": "Figure 12 illustrates how training enhances exploration efficiency, using BabyAI as a case study. The base model, lacking strong spatial awareness, struggles to accurately pinpoint the target location based on textual descriptions. Consequently, it falls into a pattern of redundant exploration; although it eventually completes the task, it requires an excessive number of interaction turns. In contrast, the trained model is able to precisely locate the target, thereby completing the task via an optimal path and significantly improving exploration efficiency."
+    },
+    {
+      "bid": "b260",
+      "kind": "other",
+      "section": "I Efficiency",
+      "page": 19,
+      "text": "Figure 8\nWebShop                    AlfWorld                   TextCraft                   BabyAI                     SearchQA\n\n\n\n\nAvg Generated Tokens\n                                                                                                          600\n                       1000                                                   1000                                                   1250\n                                                   600\n                                                                                                          400\n                                                   400                                                                               1000\n                        500                                                   500\n                                                   200                                                    200                        750\n\n                         0                          0                           0                          0                         500\n\n                         15                                                                               10                           15\n                                                    15                          15\n\n\n             Avg Turn\n                         10\n                                                    10                          10\n                                                                                                           5                           10\n                         5                          5                           5\n\n                         0                          0                           0                          0                           5\n                              Base U easyU hardU         Base U easyU hardU          Base U easyU hardU         Base U easyU hardU          Base U easyU hardU",
+      "label": "Figure 8"
+    },
+    {
+      "bid": "b261",
+      "kind": "caption",
+      "section": "I Efficiency",
+      "page": 19,
+      "text": "Figure 8. Average generated tokens and average turn across different environments for Qwen2.5-3B-Instruct model trained with varying difficulties.",
+      "label": "Figure 8"
+    },
+    {
+      "bid": "b262",
+      "kind": "other",
+      "section": "J Failure Mode Analysis",
+      "page": 20,
+      "text": "Figure 9\nTest on WebShop          Test on SearchQA                  Test on TextCraft            Test on ALFWorld             Test on BabyAI\n                                                                               1.4%                         0.4%         0.7%                       0.7%                                     2.5%\n                               4.3%                           4.3%                                  3.3%                                                                                                  4.9%                         4.9%\n\n\nTrain on WebShop\n                                                                                                                                          14.5% 19.7%                               6.6 %\n                                              8.7%        26.1%             16.9% 34.1%                                                                               6.6% 25.6%\n                                                                                                                                                                                     9.1%                                  12.2% 24.4%\n                                          13.0%                                                                                14.8%\n                                                                                   20.5%                                                              19.3%               12.8%                                14.6%\n                                                                                                                                                                                                                                                    22.0%\n                                              17.4% 26.1%                                23.3%                           15.2%15.2%                                 14.2% 22.6%                    17.1%\n\n                                       3.3%\n                                                               0.8%\n                                                         4.9%\n                                                                                0.7%            2.0.4%\n                                                                                                              1%              1.4%                     1.4%                                          2.4%      1.9%                  1.9%\n                                                                                                                                                                                                                                                 3.8%\n\n\nTrain on SearchQA\n                                                5.7% 27.9%                        6.3%                                       12.4% 19.9%                         8.35.%8% 23.1%                  15.4% 23.1%\n                                            10.7%                             17.5% 26.1%                            12.8%                                      10.2%\n                                                                                                                                                           19.5%                13.0% 22.9%                           15.4% 19.2%\n                                            19.7% 27.0%                     23.0% 23.8%                           16.3%\n                                                                                                                                                  16.3%                                  14.3%                                      19.2%\n\n                                                                   2.7%                                   1.9%                                                                                  1.9%                                        2.1%\n                                                                              3.5%                  3.5%                                                             4.6%                                        2.1%              2.1%\n\n\nTrain on TextCraft\n                                                6.45.%3% 25.0%                                                                  10.3%19.1%                      10.6% 25.7%                             8.5% 27.7%\n                                           10.6%                              15.7%             33.5%                 16.2%                                                                                    12.8%\n                                                                                                                                                                                   11.4%\n                                           14.4% 20.2%                                                                                            19.1%\n                                                                                    20.7%                                        16.2%                                     11.7% 21.7%                            19.1% 25.5%\n                                                       15.4%                                   21.2%                                     19.1%                                12.5%\n\n                                                                 1.7% 2.0%                              0.2%                                     2.5%                                          2.4%\n                                       2.4%             2.7% 4.1%                               2.1%                                                        4.9%                  4.9%\n\n\nTrain on ALFWorld\n                                                7.8% 27.9%\n                                                                               16.8%                 32.8%\n                                                                                                                                          12.4% 23.1%                                          24.4%                     9.26.%6%25.0%\n                                          16.3%                                                                                14.0%                                      12.2%                                     10.5%\n                                                                                                                                                                                    12.2% 22.0%\n                                              16.3% 24.8%             20.0%                                            14.5% 17.4%                                                                         15.8% 17.1%\n                                                                                                    22.0%                                    16.1%                                17.1%                                         15.8%\n\n                                       1.8%                 1.2% 1.8%                               1.0%                                                                                       2.3%\n                                                           3.2% 3.6%                               2.7%                                          3.2%         2.8%                                    5.0%                            5.0%\n\n\nTrain on BabyAI\n                                                9.3% 25.5%                                                                       11.5% 21.1%                            6.2%                                      5.8% 33.1%\n                                           10.9%                          14.4%                 35.0%                14.2%                                       11.8% 27.3%                           7.4%\n                                                                                                                                                                                    12.4%                                       9.9%\n                                              24.0% 24.0%            20.4%                                             14.7% 20.2%                                14.9% 22.3%                         12.4% 21.5%\n                                                                                                   21.1%                                     15.1%\n\nInstruction Misinterpretation                               Guessing or Fabrication                       Action Execution Failure              Constraint Prioritization Failure\nConfirmation Bias                                                       State or Memory Inconsistency           Logic or Numerical Deficit          Termination Protocol Failure",
+      "label": "Figure 9"
+    },
+    {
+      "bid": "b263",
+      "kind": "caption",
+      "section": "J Failure Mode Analysis",
+      "page": 20,
+      "text": "Figure 9. Failure mode distribution across all train-test environment combinations.",
+      "label": "Figure 9"
+    },
+    {
+      "bid": "b264",
+      "kind": "other",
+      "section": "K Case Study",
+      "page": 21,
+      "text": "Figure 10\nInstruction: Find me hand wash women's sweaters with long sleeve, stretch fabric, polyester spandex for\nWebShop\n              teen girls, daily wear with color: xnj-tshirt347-white, and size: small, and price lower than 50.00 dollars\n\nThought: I think the best way to find the                             Thought: I think the search should\ndesired product is to use a search query that                         include the key details provided with\nincludes all the necessary details such as                            specific criteria.\ngender, style, material, color, and size.             base            Action: search[hand wash women's          model trained\nAction: search[hand wash women's sweaters             model           long sleeve sweaters polyester            on SearchQA\nlong sleeve stretch fabric polyester spandex                          spandex teen girl white small daily\nteen girls daily wear color:xnj-tshirt347-white                       wear under 50]\nsize:small price:<50.00]\n                                                                       WebShop\n WebShop\n                                                                                                             click[B09M63B87V]\n                                                      base                                                      model trained\n                                                      model                                                     on SearchQA\n                                                                       WebShop\n WebShop\n                                     click[B09QCVCYVY]                                                               ···\n                                                                                                                 click[small]\n                                                      base\n                                                      model                                            ···\n                                                                       WebShop                                  model trained\n       repeated loop        ···                   click[< Prev]                                                 on SearchQA\n    \"search-click-prev\"\n                                                  search[…]\n                                                                                                                click[Buy Now]\n                                                      ···\n     Reaching the maximum number of rounds!                                    Thank you for shopping with us!\n                          Score: 0                                                            Score: 1",
+      "label": "Figure 10"
+    },
+    {
+      "bid": "b265",
+      "kind": "caption",
+      "section": "K Case Study",
+      "page": 21,
+      "text": "Figure 10. Comparison of trajectories on WebShop between the base model and the model trained on SearchQA.",
+      "label": "Figure 10"
+    },
+    {
+      "bid": "b266",
+      "kind": "other",
+      "section": "K Case Study",
+      "page": 22,
+      "text": "Figure 11\nSearchQA       Question: Where did the director of film The Power (1984 Film) graduate from?\n                                                        …\n               [Omit detailed intermediate steps] Search and find that the director is Stephen Carpenter\n                                                                    Action: search[Stephen Carpenter graduated from]        models\n               Observation: Doc 1 fishing, and hunting all come together in ecology, … Doc\nSearchQA       2 Stephen Russell Carpenter is an American lake ecologist … Doc 3 She grew\n               up in several Midwestern cities and then in Short Hills, New Jersey.\n                                                         …\n        [Omit detailed intermediate steps] Try to answer \"Amherst College” but the environment return \"incorrect\"\n\nThought: There seems to be a mix-up                                     Action: search[Stephen Carpenter education]\nas the director in question here might be                                                …\n                                                                                                                       model trained\na different Stephen Carpenter from the\n                                             model trained              Action: answer[Amherst College]                on AlfWorld\none found ... it seems the query needs a\n                                             on SearchQA\nmore specific focus to pinpoint the\n                                                                         SearchQA     Sorry, your answer is incorrect. Please try again.\ncorrect answer.\nAction: search[Stephen Carpenter film\ndirector education]                                                     Action: search[Stephen Carpenter education]\n                                                                                         …\n                                                                                                                       model trained\n               Observation: Doc 1 Stephen Carpenter ... is              Action: answer[Amherst College]                on AlfWorld\nSearchQA       an American writer, director, and ... He graduated\n               from the University of California, Los Angeles ...                     Sorry, your answer is incorrect. Please try again.\n                                                                         SearchQA\nAction: answer[University of California,     model trained                                              …\nLos Angeles]                                 on SearchQA\n                                                                            [Omit detailed intermediate steps] Repeated loop\nCongratulations! You have answered the question correctly.                      Reaching the maximum number of rounds!\n                           Score: 1                                                               Score: 0",
+      "label": "Figure 11"
+    },
+    {
+      "bid": "b267",
+      "kind": "caption",
+      "section": "K Case Study",
+      "page": 22,
+      "text": "Figure 11. Comparison of trajectories on SearchQA between the model trained on SearchQA and the mode trained on AlfWorld.",
+      "label": "Figure 11"
+    },
+    {
+      "bid": "b268",
+      "kind": "other",
+      "section": "K Case Study",
+      "page": 23,
+      "text": "Figure 12\nBabyAI        Instruction: go to the yellow ball\n              In front of you in this room, you can see several objects: There is a red ball 1 0 steps in front of you and 2 steps to your\n              left … The room has walls around you. You are facing a wall 3 steps away. You are not carrying anything.\n              Available actions: [\"turn left\", \"turn right\", \"move forward\", \"pickup red ball 1\", \"pickup green key 1\", \"pickup red key 1\",\n              \"pickup green ball 1\", \"toggle and go through red closed door 1\", \"go to red ball 1\", \"go to green key 1\", \"go to red key 1\",\n              \"go to yellow locked door 1\", \"go to green ball 1\", \"go to red closed door 1\", \"check available actions\"]\n\n\n                      Thought: The yellow ball is the target. It is located 2\n                      steps in front of me and 1 step to my left. First, I need to get                     Action:\n                                                                                         base\n                      to the yellow locked door, then use the green key to unlock        model             turn right\n                      it. After that, I can proceed to pick up the yellow ball.\n                      Action: go to yellow locked door 1\nAction: pickup        Action: go to green      Action: toggle and go           Action:            Action:                  Action:\ngreen key 1           locked door 1            through green locked door 1 turn left              turn right               turn left\n\n\n\n\nAction: check               Action:                  Action:             Action: pickup           Action:                  Action:\navailable actions           turn right                 drop              green key 1              turn left                turn right\n\n\n\n\nAction: move                Action:               Action: pickup             Action:         Action: go through         Action: go to\nforward                        drop               green key 1                turn left       green open door 1          yellow ball 1\n\n\n\n\n                     Thought: I need to go to                                  Thought: I need to go to\n                     the yellow ball behind me.                                the yellow ball.\n                     Action: turn right                                        Action: go to yellow ball 1\n                      model trained on BabyAI                                    model trained on BabyAI",
+      "label": "Figure 12"
+    },
+    {
+      "bid": "b269",
+      "kind": "caption",
+      "section": "K Case Study",
+      "page": 23,
+      "text": "Figure 12. A case study in the BabyAI environment. Compared to the base model, the trained model demonstrates significantly improved exploration efficiency.",
+      "label": "Figure 12"
+    }
+  ]
+}
