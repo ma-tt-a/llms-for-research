@@ -10,14 +10,12 @@ import time
 from pathlib import Path
 
 from .bm25 import bm25
+from .validation import TAGS, VERDICTS
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = "Qwen/Qwen3.5-9B"
 REVISION = "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
 PROMPT = ROOT / "prompts/baseline.txt"
-VERDICTS = {"warranted", "overclaimed", "contradicted", "insufficient"}
-TAGS = {"numerical_inconsistency", "unsupported_generalization", "evidence_missing_or_incomplete",
-        "comparison_not_supported", "mismatched_experimental_conditions", "other"}
 
 
 def check_inputs(path):
