@@ -29,8 +29,8 @@ Baseline делает один вызов `Qwen/Qwen3.5-9B` через Transform
 Сравнение проводится после независимой проверки на `final_annotations.jsonl`. Для каждого метода evidence precision делит число совпавших блоков на число всех предложенных, evidence recall делит то же число на количество всех согласованных блоков. Суммирование ведётся по утверждениям. Accuracy делит количество совпавших вердиктов на число утверждений. Отдельно считаются распределение ошибок вердикта, изменённые вердикты, добавленные и удалённые ссылки и среднее фактическое время проверки. Точное совпадение ID оценивает совпадение с согласованным набором. Другой релевантный блок разбирается по содержанию.
 
 ```sh
-python scripts/score.py --data-dir data/submission --include-corrections
-python scripts/score.py --data-dir data/submission --include-corrections --paper-id "$CONTROL_PAPER_ID"
+uv run --locked python scripts/score.py --data-dir data/submission --include-corrections
+uv run --locked python scripts/score.py --data-dir data/submission --include-corrections --paper-id "$CONTROL_PAPER_ID"
 ```
 
 ### Кандидат на разбор ошибки · AdaLoRA
