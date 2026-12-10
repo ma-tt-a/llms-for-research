@@ -1,0 +1,128 @@
+{
+  "count": 20,
+  "downstream_nonnegative": 5,
+  "mean_downstream_delta": -2.3315,
+  "mean_upstream_delta": -1.9795000000000003,
+  "pairs": [
+    {
+      "downstream": "SearchQA",
+      "downstream_delta": -4.68,
+      "upstream": "WebShop",
+      "upstream_delta": -1.42
+    },
+    {
+      "downstream": "TextCraft",
+      "downstream_delta": 1.62,
+      "upstream": "WebShop",
+      "upstream_delta": -0.18
+    },
+    {
+      "downstream": "AlfWorld",
+      "downstream_delta": -1.31,
+      "upstream": "WebShop",
+      "upstream_delta": -0.51
+    },
+    {
+      "downstream": "BabyAI",
+      "downstream_delta": -1.05,
+      "upstream": "WebShop",
+      "upstream_delta": -0.12
+    },
+    {
+      "downstream": "WebShop",
+      "downstream_delta": -6.15,
+      "upstream": "SearchQA",
+      "upstream_delta": 0.04
+    },
+    {
+      "downstream": "TextCraft",
+      "downstream_delta": -2.25,
+      "upstream": "SearchQA",
+      "upstream_delta": 0.07
+    },
+    {
+      "downstream": "AlfWorld",
+      "downstream_delta": 2.0,
+      "upstream": "SearchQA",
+      "upstream_delta": -3.2
+    },
+    {
+      "downstream": "BabyAI",
+      "downstream_delta": 0.83,
+      "upstream": "SearchQA",
+      "upstream_delta": -0.68
+    },
+    {
+      "downstream": "WebShop",
+      "downstream_delta": -2.17,
+      "upstream": "TextCraft",
+      "upstream_delta": -3.88
+    },
+    {
+      "downstream": "SearchQA",
+      "downstream_delta": -2.96,
+      "upstream": "TextCraft",
+      "upstream_delta": -9.25
+    },
+    {
+      "downstream": "AlfWorld",
+      "downstream_delta": -1.62,
+      "upstream": "TextCraft",
+      "upstream_delta": -4.38
+    },
+    {
+      "downstream": "BabyAI",
+      "downstream_delta": -1.24,
+      "upstream": "TextCraft",
+      "upstream_delta": -6.0
+    },
+    {
+      "downstream": "WebShop",
+      "downstream_delta": -3.55,
+      "upstream": "AlfWorld",
+      "upstream_delta": -4.25
+    },
+    {
+      "downstream": "SearchQA",
+      "downstream_delta": -1.46,
+      "upstream": "AlfWorld",
+      "upstream_delta": -1.37
+    },
+    {
+      "downstream": "TextCraft",
+      "downstream_delta": -4.88,
+      "upstream": "AlfWorld",
+      "upstream_delta": -0.81
+    },
+    {
+      "downstream": "BabyAI",
+      "downstream_delta": -13.2,
+      "upstream": "AlfWorld",
+      "upstream_delta": -6.44
+    },
+    {
+      "downstream": "WebShop",
+      "downstream_delta": -2.9,
+      "upstream": "BabyAI",
+      "upstream_delta": 1.87
+    },
+    {
+      "downstream": "SearchQA",
+      "downstream_delta": -7.28,
+      "upstream": "BabyAI",
+      "upstream_delta": 0.58
+    },
+    {
+      "downstream": "TextCraft",
+      "downstream_delta": 5.12,
+      "upstream": "BabyAI",
+      "upstream_delta": -0.19
+    },
+    {
+      "downstream": "AlfWorld",
+      "downstream_delta": 0.5,
+      "upstream": "BabyAI",
+      "upstream_delta": 0.53
+    }
+  ]
+}

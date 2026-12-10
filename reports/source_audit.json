@@ -1,0 +1,52 @@
+[
+  {
+    "paper_id": "5",
+    "pdf_filename": "CUB Benchmarking Context Utilisation Techniques for Language Models.pdf",
+    "pdf_sha256": "bf4bb03ab569617e2921db91b1eff9f75bc19fd186a1519122d117bf5d820f8f",
+    "pages_checked": [
+      7,
+      8,
+      9
+    ],
+    "checked_by": "codex",
+    "kind": "additional_ai_source_check",
+    "date": "2026-12-10",
+    "method": "PyMuPDF text extraction and visual inspection of key numerical tables"
+  },
+  {
+    "paper_id": "24",
+    "pdf_filename": "Does Reinforcement Fine-Tuning Improve Generalization of LLM-Agents.pdf",
+    "pdf_sha256": "e116f231e68209c8045dafc2e813a5eb882104e7a1b6f06974d8ba67445d98e3",
+    "pages_checked": [
+      4,
+      5,
+      6,
+      7,
+      14,
+      15,
+      16,
+      18
+    ],
+    "checked_by": "codex",
+    "kind": "additional_ai_source_check",
+    "date": "2026-12-10",
+    "method": "PyMuPDF text extraction and visual inspection of key numerical tables"
+  },
+  {
+    "paper_id": "155",
+    "pdf_filename": "AdaLoRA Adaptive Budget Allocation for Parameter-Efficient Fine-Tuning.pdf",
+    "pdf_sha256": "7afe399a4d0c5cf37c956b0a8afb2294c2d2b289608162b4e49bddecc3b311ef",
+    "pages_checked": [
+      2,
+      4,
+      6,
+      8,
+      9,
+      10
+    ],
+    "checked_by": "codex",
+    "kind": "additional_ai_source_check",
+    "date": "2026-12-10",
+    "method": "PyMuPDF text extraction and visual inspection of key numerical tables"
+  }
+]

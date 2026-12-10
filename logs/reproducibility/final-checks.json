@@ -1,0 +1,91 @@
+{
+  "checks": [
+    {
+      "command": [
+        "uv",
+        "run",
+        "--locked",
+        "--extra",
+        "baseline",
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "exit_code": 0,
+      "stdout": "test_01: full, 3/3 blocks, 2192 tokens\n1 predictions in /var/folders/jl/sbpzfl_j51x_r1nbc6bc19k80000gn/T/tmpjscopu3c/results.jsonl\n1 predictions in /var/folders/jl/sbpzfl_j51x_r1nbc6bc19k80000gn/T/tmpjscopu3c/results.jsonl\n1 predictions in /var/folders/jl/sbpzfl_j51x_r1nbc6bc19k80000gn/T/tmpjscopu3c/continued.jsonl\ntest_01: full, 3/3 blocks, 2192 tokens\n",
+      "stderr": "test_01: Expecting value: line 1 column 1 (char 0)\ntest_01: Expecting value: line 1 column 1 (char 0)\n----------------------------------------------------------------------\nRan 17 tests in 0.097s\n\nOK\n"
+    },
+    {
+      "command": [
+        "uv",
+        "run",
+        "--locked",
+        "--extra",
+        "baseline",
+        "python",
+        "run.py",
+        "--check-inputs"
+      ],
+      "exit_code": 0,
+      "stdout": "5: 6 claims, 186 blocks\n155: 6 claims, 88 blocks\n24: 9 claims, 269 blocks\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "uv",
+        "run",
+        "--locked",
+        "--extra",
+        "baseline",
+        "python",
+        "scripts/check_submission.py",
+        "--data-dir",
+        "data/submission"
+      ],
+      "exit_code": 0,
+      "stdout": "OK: complete submission for 21 claims\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "uv",
+        "run",
+        "--locked",
+        "--extra",
+        "baseline",
+        "python",
+        "scripts/reproduce_results.py",
+        "--require-robustness"
+      ],
+      "exit_code": 0,
+      "stdout": "OK: 21 claims; 21 baseline replies reproduced; correction diffs checked; robustness=True\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "uv",
+        "run",
+        "--locked",
+        "--extra",
+        "baseline",
+        "python",
+        "scripts/validate.py",
+        "--kind",
+        "prediction",
+        "--path",
+        "outputs/codex/clean_agent_smoke.jsonl",
+        "--inputs",
+        "data/submission/inputs.jsonl"
+      ],
+      "exit_code": 0,
+      "stdout": "OK: 1 predictions\n",
+      "stderr": ""
+    }
+  ],
+  "metrics_byte_identical": true,
+  "report_links_valid": true
+}

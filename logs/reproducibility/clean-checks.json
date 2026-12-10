@@ -1,0 +1,92 @@
+[
+  {
+    "command": [
+      "uv",
+      "run",
+      "--locked",
+      "--extra",
+      "baseline",
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-q"
+    ],
+    "exit_code": 0,
+    "stdout": "test_01: full, 3/3 blocks, 2192 tokens\n1 predictions in /var/folders/jl/sbpzfl_j51x_r1nbc6bc19k80000gn/T/tmpjnlsn4ob/results.jsonl\n1 predictions in /var/folders/jl/sbpzfl_j51x_r1nbc6bc19k80000gn/T/tmpjnlsn4ob/results.jsonl\n1 predictions in /var/folders/jl/sbpzfl_j51x_r1nbc6bc19k80000gn/T/tmpjnlsn4ob/continued.jsonl\ntest_01: full, 3/3 blocks, 2192 tokens\n",
+    "stderr": "test_01: Expecting value: line 1 column 1 (char 0)\ntest_01: Expecting value: line 1 column 1 (char 0)\n----------------------------------------------------------------------\nRan 17 tests in 0.104s\n\nOK\n"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "--locked",
+      "--extra",
+      "baseline",
+      "python",
+      "run.py",
+      "--check-inputs"
+    ],
+    "exit_code": 0,
+    "stdout": "5: 6 claims, 186 blocks\n155: 6 claims, 88 blocks\n24: 9 claims, 269 blocks\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "--locked",
+      "--extra",
+      "baseline",
+      "python",
+      "scripts/check_submission.py",
+      "--data-dir",
+      "data/submission"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: complete submission for 21 claims\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "--locked",
+      "--extra",
+      "baseline",
+      "python",
+      "scripts/reproduce_results.py"
+    ],
+    "exit_code": 0,
+    "stdout": "OK: 21 claims; 21 baseline replies reproduced; correction diffs checked; robustness=False\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "--locked",
+      "--extra",
+      "baseline",
+      "python",
+      "run.py",
+      "--method",
+      "baseline",
+      "--instance-id",
+      "adalora_01",
+      "--device",
+      "cuda",
+      "--quantization",
+      "nf4",
+      "--output",
+      "outputs/baseline_cuda_probe.jsonl",
+      "--log-dir",
+      "logs/baseline/cuda-probe"
+    ],
+    "exit_code": 1,
+    "stdout": "155: 1 claims, 88 blocks\n",
+    "stderr": "run.py: CUDA is unavailable. Select a GPU accelerator for this run.\n"
+  }
+]

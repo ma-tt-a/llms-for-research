@@ -1,0 +1,343 @@
+{
+  "article_format": {
+    "cases": [
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b001",
+          "b008",
+          "b007"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "adalora_01",
+        "variant": "adalora_01_article_format",
+        "variant_bids": [
+          "b001",
+          "b008",
+          "b007"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b009"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": false,
+        "same_verdict": true,
+        "source": "adalora_03",
+        "variant": "adalora_03_article_format",
+        "variant_bids": [
+          "b009",
+          "b016"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b049"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "adalora_06",
+        "variant": "adalora_06_article_format",
+        "variant_bids": [
+          "b049"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b001",
+          "b058",
+          "b095"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "cub_01",
+        "variant": "cub_01_article_format",
+        "variant_bids": [
+          "b001",
+          "b058",
+          "b095"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": false,
+        "correct_before": false,
+        "original_bids": [
+          "b061",
+          "b080"
+        ],
+        "original_verdict": "contradicted",
+        "same_bids": true,
+        "same_verdict": false,
+        "source": "cub_02",
+        "variant": "cub_02_article_format",
+        "variant_bids": [
+          "b061",
+          "b080"
+        ],
+        "variant_verdict": "overclaimed"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b093",
+          "b084"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "cub_06",
+        "variant": "cub_06_article_format",
+        "variant_bids": [
+          "b093",
+          "b084"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b064",
+          "b071"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "rft_03",
+        "variant": "rft_03_article_format",
+        "variant_bids": [
+          "b064",
+          "b071"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b227"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "rft_07",
+        "variant": "rft_07_article_format",
+        "variant_bids": [
+          "b227"
+        ],
+        "variant_verdict": "warranted"
+      }
+    ],
+    "metrics": {
+      "correct_after": {
+        "denominator": 8,
+        "fraction": 0.875,
+        "numerator": 7
+      },
+      "correct_before": {
+        "denominator": 8,
+        "fraction": 0.875,
+        "numerator": 7
+      },
+      "same_bids": {
+        "denominator": 8,
+        "fraction": 0.875,
+        "numerator": 7
+      },
+      "same_verdict": {
+        "denominator": 8,
+        "fraction": 0.875,
+        "numerator": 7
+      }
+    }
+  },
+  "claim_paraphrase": {
+    "cases": [
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b001",
+          "b008",
+          "b007"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "adalora_01",
+        "variant": "adalora_01_claim_paraphrase",
+        "variant_bids": [
+          "b001",
+          "b007",
+          "b008"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b009"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "adalora_03",
+        "variant": "adalora_03_claim_paraphrase",
+        "variant_bids": [
+          "b009"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b049"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "adalora_06",
+        "variant": "adalora_06_claim_paraphrase",
+        "variant_bids": [
+          "b049"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b001",
+          "b058",
+          "b095"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": false,
+        "same_verdict": true,
+        "source": "cub_01",
+        "variant": "cub_01_claim_paraphrase",
+        "variant_bids": [
+          "b001",
+          "b021",
+          "b058",
+          "b095"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": false,
+        "correct_before": false,
+        "original_bids": [
+          "b061",
+          "b080"
+        ],
+        "original_verdict": "contradicted",
+        "same_bids": false,
+        "same_verdict": true,
+        "source": "cub_02",
+        "variant": "cub_02_claim_paraphrase",
+        "variant_bids": [
+          "b080"
+        ],
+        "variant_verdict": "contradicted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b093",
+          "b084"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "cub_06",
+        "variant": "cub_06_claim_paraphrase",
+        "variant_bids": [
+          "b093",
+          "b084"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b064",
+          "b071"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": true,
+        "same_verdict": true,
+        "source": "rft_03",
+        "variant": "rft_03_claim_paraphrase",
+        "variant_bids": [
+          "b064",
+          "b071"
+        ],
+        "variant_verdict": "warranted"
+      },
+      {
+        "correct_after": true,
+        "correct_before": true,
+        "original_bids": [
+          "b227"
+        ],
+        "original_verdict": "warranted",
+        "same_bids": false,
+        "same_verdict": true,
+        "source": "rft_07",
+        "variant": "rft_07_claim_paraphrase",
+        "variant_bids": [
+          "b227",
+          "b068",
+          "b040",
+          "b069",
+          "b229"
+        ],
+        "variant_verdict": "warranted"
+      }
+    ],
+    "metrics": {
+      "correct_after": {
+        "denominator": 8,
+        "fraction": 0.875,
+        "numerator": 7
+      },
+      "correct_before": {
+        "denominator": 8,
+        "fraction": 0.875,
+        "numerator": 7
+      },
+      "same_bids": {
+        "denominator": 8,
+        "fraction": 0.625,
+        "numerator": 5
+      },
+      "same_verdict": {
+        "denominator": 8,
+        "fraction": 1.0,
+        "numerator": 8
+      }
+    }
+  }
+}

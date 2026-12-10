@@ -1,0 +1,243 @@
+{
+  "claims": 6,
+  "methods": {
+    "agent": {
+      "errors": [
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b001"
+          ],
+          "instance_id": "adalora_01",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b001",
+            "b035",
+            "b043"
+          ],
+          "instance_id": "adalora_02",
+          "missed_bids": [
+            "b055"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b009"
+          ],
+          "instance_id": "adalora_03",
+          "missed_bids": [
+            "b015",
+            "b016"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b010"
+          ],
+          "instance_id": "adalora_04",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b022"
+          ],
+          "instance_id": "adalora_05",
+          "missed_bids": [
+            "b057"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [],
+          "instance_id": "adalora_06",
+          "missed_bids": [
+            "b058"
+          ],
+          "predicted_verdict": "warranted"
+        }
+      ],
+      "evidence_precision": {
+        "denominator": 14,
+        "numerator": 7,
+        "value": 0.5
+      },
+      "evidence_recall": {
+        "denominator": 12,
+        "numerator": 7,
+        "value": 0.5833333333333334
+      },
+      "human_corrections": {
+        "added_evidence_links": 4,
+        "changed_evidence_sets": {
+          "denominator": 6,
+          "numerator": 3,
+          "value": 0.5
+        },
+        "changed_rationales": {
+          "denominator": 6,
+          "numerator": 3,
+          "value": 0.5
+        },
+        "changed_records": {
+          "denominator": 6,
+          "numerator": 3,
+          "value": 0.5
+        },
+        "changed_verdicts": {
+          "denominator": 6,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "human_minutes_per_claim": {
+          "denominator": 6,
+          "numerator": 60.0,
+          "value": 10.0
+        },
+        "removed_evidence_links": 4
+      },
+      "verdict_accuracy": {
+        "denominator": 6,
+        "numerator": 6,
+        "value": 1.0
+      },
+      "verdict_confusion": {
+        "warranted": {
+          "warranted": 6
+        }
+      }
+    },
+    "baseline": {
+      "errors": [
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b001"
+          ],
+          "instance_id": "adalora_01",
+          "missed_bids": [
+            "b007"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b001",
+            "b011",
+            "b035",
+            "b043"
+          ],
+          "instance_id": "adalora_02",
+          "missed_bids": [
+            "b055"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b009"
+          ],
+          "instance_id": "adalora_03",
+          "missed_bids": [
+            "b015",
+            "b016"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b010",
+            "b064"
+          ],
+          "instance_id": "adalora_04",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b022"
+          ],
+          "instance_id": "adalora_05",
+          "missed_bids": [
+            "b048",
+            "b057"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b050"
+          ],
+          "instance_id": "adalora_06",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        }
+      ],
+      "evidence_precision": {
+        "denominator": 16,
+        "numerator": 6,
+        "value": 0.375
+      },
+      "evidence_recall": {
+        "denominator": 12,
+        "numerator": 6,
+        "value": 0.5
+      },
+      "human_corrections": {
+        "added_evidence_links": 5,
+        "changed_evidence_sets": {
+          "denominator": 6,
+          "numerator": 5,
+          "value": 0.8333333333333334
+        },
+        "changed_rationales": {
+          "denominator": 6,
+          "numerator": 5,
+          "value": 0.8333333333333334
+        },
+        "changed_records": {
+          "denominator": 6,
+          "numerator": 5,
+          "value": 0.8333333333333334
+        },
+        "changed_verdicts": {
+          "denominator": 6,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "human_minutes_per_claim": {
+          "denominator": 6,
+          "numerator": 60.0,
+          "value": 10.0
+        },
+        "removed_evidence_links": 8
+      },
+      "verdict_accuracy": {
+        "denominator": 6,
+        "numerator": 6,
+        "value": 1.0
+      },
+      "verdict_confusion": {
+        "warranted": {
+          "warranted": 6
+        }
+      }
+    }
+  },
+  "paper_id": "155"
+}
