@@ -1,0 +1,1 @@
+{"instance_id": "cub_01", "paper_id": "5", "article_path": "data/papers/paper_5.json", "claim": {"text": "Many context utilisation methods perform well on synthetic datasets but perform worse in more realistic settings.", "claim_type": "generalization", "source_location": "7 Conclusion, page 9"}}

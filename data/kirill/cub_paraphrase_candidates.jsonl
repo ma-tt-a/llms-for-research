@@ -1,0 +1,3 @@
+{"source_instance_id":"cub_02","paraphrase":"Relative to Regular, PH3 +context performs better with conflicting contexts and worse with irrelevant ones."}
+{"source_instance_id":"cub_03","paraphrase":"With Multi-agent and gold contexts from DRUID, larger model size is positively associated with BCU (Spearman's rho = 0.42)."}
+{"source_instance_id":"cub_06","paraphrase":"On gold Natural Questions contexts with Regular, the Spearman correlations of BCU with context length and distractor rate are weakly negative: -0.20 and -0.15, respectively."}

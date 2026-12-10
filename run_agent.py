@@ -7,6 +7,7 @@ from tempfile import NamedTemporaryFile
 from time import monotonic
 
 from llms_for_research.agent import predict
+from llms_for_research.paper_loader import load_paper
 from llms_for_research.retrieval import ArticleIndex
 
 
@@ -28,11 +29,12 @@ def write_predictions(path, predictions):
     Path(tmp.name).replace(path)
 
 
-def run(input_path, output_path):
+def run(input_path, output_path, log_dir=Path("logs")):
     records = read_records(input_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    Path("logs").mkdir(exist_ok=True)
-    log_path = Path("logs") / (output_path.stem + ".jsonl")
+    log_dir = Path(log_dir)
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_path = log_dir / (output_path.stem + ".jsonl")
     if len({p.resolve() for p in (input_path, output_path, log_path)}) != 3:
         raise ValueError("Input, output and log must be distinct files")
     indexes = {}
@@ -48,13 +50,12 @@ def run(input_path, output_path):
             trace = {"instance_id": instance, "article_path": record["article_path"]}
             start = monotonic()
             try:
-                path = Path(record["article_path"])
-                if path not in indexes:
-                    paper = json.loads(path.read_text(encoding="utf-8"))
-                    indexes[path] = paper["paper_id"], ArticleIndex(paper["blocks"])
-                paper_id, index = indexes[path]
-                if paper_id != record["paper_id"]:
-                    raise ValueError(f"Incorrect paper_id for {path}")
+                path = Path(record["article_path"]).resolve()
+                key = (path, record["paper_id"])
+                if key not in indexes:
+                    paper = load_paper(path, record["paper_id"])
+                    indexes[key] = ArticleIndex(paper["blocks"])
+                index = indexes[key]
                 print(f"{instance}: searching and checking evidence...", flush=True)
                 decision = predict(index, record, trace)
             except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -79,5 +80,6 @@ if __name__ == "__main__":
     parser.add_argument("--method", required=True, choices=["agent"])
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--log-dir", type=Path, default=Path("logs"))
     args = parser.parse_args()
-    sys.exit(run(args.input, args.output))
+    sys.exit(run(args.input, args.output, args.log_dir))
