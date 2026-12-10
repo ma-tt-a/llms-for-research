@@ -23,11 +23,9 @@ uv run --locked python scripts/check_submission.py --data-dir data/submission
 uv run --locked python scripts/reproduce_results.py --require-robustness
 ```
 
-## Baseline на CUDA
+## Сохранённые результаты baseline
 
-Новый пробный запуск через общий CLI не состоялся: PyTorch возвращает `cuda_available=False`, а CLI корректно завершает его с `CUDA is unavailable`. Это не успешный модельный запуск. Пользователь явно исключил новый CUDA-запуск из объёма завершения проекта. Архивный Kaggle-прогон на Tesla T4 (21 ответ, NF4, FP16) и его исходные журналы сохранены.
-
-Для будущего GPU-окружения подготовлен `bash scripts/smoke_baseline_cuda.sh`; он использует текущий общий CLI и отдельные пути вывода. Запускать его на Mac для воспроизведения NF4 не требуется. Нормализация архивных ответов и успешный новый GPU-прогон — разные проверки.
+В репозитории сохранены 21 исходный ответ и журналы Kaggle-прогона на Tesla T4 (NF4, FP16). Офлайн-проверка повторно нормализует исходные `raw_text` и подтверждает точное совпадение с `data/submission/llm_raw.jsonl`.
 
 ## Новый эксперимент агента
 
