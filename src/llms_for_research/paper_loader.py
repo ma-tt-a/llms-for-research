@@ -1,11 +1,12 @@
-import json
 from pathlib import Path
+
+from .validation import read_json
 
 
 def load_paper(article_path, expected_paper_id):
     """Read an article and preserve the original order and contents of its blocks."""
     path = Path(article_path)
-    paper = json.loads(path.read_text(encoding="utf-8"))
+    paper = read_json(path)
     if not isinstance(paper, dict) or paper.get("paper_id") != expected_paper_id:
         raise ValueError(f"Incorrect paper_id for {path}: expected {expected_paper_id!r}")
     blocks = paper.get("blocks")
