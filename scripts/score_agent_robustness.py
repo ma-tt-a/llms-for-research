@@ -30,10 +30,13 @@ def compare(manifest, originals, variants, gold):
         old, new, ref = originals[source], variants[vid], gold[source]
         if ref.get("method") != "final" or ref.get("review_status") not in {"agreed", "resolved"}:
             raise ValueError(f"Final annotation required for {source}")
-        groups[row["transformation"]].append(dict(source=source, same_verdict=old["verdict"] == new["verdict"],
+        kind = row["transformation"]
+        if kind == "article_formatting":
+            kind = "article_format"
+        groups[kind].append(dict(source=source, same_verdict=old["verdict"] == new["verdict"],
             same_bids=set(old["predicted_eids"]) == set(new["predicted_eids"]),
             correct_before=old["verdict"] == ref["verdict"], correct_after=new["verdict"] == ref["verdict"]))
-    if set(groups) != {"claim_paraphrase", "article_formatting"}:
+    if set(groups) != {"claim_paraphrase", "article_format"}:
         raise ValueError("Expected both transformations")
     result = {}
     for kind, pairs in groups.items():
