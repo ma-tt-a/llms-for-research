@@ -9,9 +9,17 @@ authors = [
 requires-python = ">=3.12"
 dependencies = []
 
+[project.optional-dependencies]
+baseline = [
+    "torch>=2.6,<3",
+    "transformers==5.24.0",
+    "accelerate==1.16.0",
+    "bitsandbytes>=0.49.2,<1; sys_platform == 'linux'",
+]
+
 [project.scripts]
 llms-for-research = "llms_for_research:main"
 
 [build-system]
-requires = ["uv_build>=0.12.21,<0.13.0"]
+requires = ["uv_build>=0.12.21,<0.14.0"]
 build-backend = "uv_build"
