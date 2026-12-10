@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from src.llms_for_research import baseline as bl
 
@@ -67,6 +67,18 @@ class BaselineTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, error):
                         bl.check_inputs(source)
 
+    def test_check_inputs_uses_shared_loader_once_per_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "inputs.jsonl"
+            rows = [
+                dict(ROW, article_path=str(Path(tmp) / "paper.json")),
+                dict(ROW, instance_id="test_02", article_path=str(Path(tmp) / "paper.json")),
+            ]
+            path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+            loader = Mock(return_value=PAPER)
+            self.assertEqual(bl.check_inputs(path, paper_loader=loader), [(row, PAPER) for row in rows])
+            loader.assert_called_once_with(Path(rows[0]["article_path"]).resolve(), "test")
+
     def test_invalid_predictions(self):
         for changes in ({"confidence": True}, {"confidence": 2}, {"issue_tags": ["new"]},
                         {"verdict": "maybe"}, {"predicted_eids": ["b1"]}, {"predicted_eids": ["b2","b2"]},
@@ -101,6 +113,7 @@ class BaselineTests(unittest.TestCase):
             bl.run(args, cases)
             self.assertEqual(model.generate.call_count, 1)
             self.assertEqual(json.loads(args.output.read_text()), PRED)
+            self.assertEqual(json.loads((args.log_dir / "test_01.response.json").read_text())["llm_calls"], 1)
             args.resume_from = args.log_dir
             args.log_dir = root / "continued"
             args.output = root / "continued.jsonl"
