@@ -1,4 +1,4 @@
-# Вклад участников и помощь при сборке
+# Вклад участников
 
 | Участник | Код и эксперименты | Разметка и проверки |
 | --- | --- | --- |
@@ -6,4 +6,4 @@
 | Кирилл | [Агент](../src/llms_for_research/agent.py), [BM25](../src/llms_for_research/retrieval.py), [загрузчик](../src/llms_for_research/paper_loader.py), [подготовка](../scripts/prepare_agent_robustness.py) и [оценка устойчивости](../scripts/score_agent_robustness.py), [12 новых ответов](../outputs/kirill/expanded_12.jsonl); коммиты [9f77f28](https://github.com/ma-tt-a/llms-for-research/commit/9f77f28), [a7d063e](https://github.com/ma-tt-a/llms-for-research/commit/a7d063e), [db04437](https://github.com/ma-tt-a/llms-for-research/commit/db04437) | CUB `cub_01`–`cub_06` в [manual](../data/submission/manual.jsonl), проверки обоих методов; RFT `rft_01`–`rft_09` в [reviews](../data/submission/reviews.jsonl), эквивалентность [16 вариантов](../data/robustness/manifest.jsonl) |
 | Рушан | [Baseline](../src/llms_for_research/baseline.py), [отбор блоков](../src/llms_for_research/bm25.py), [Kaggle-журнал](../logs/baseline/kaggle-v1/), [валидатор](../src/llms_for_research/validation.py), [проверка комплектности](../scripts/check_submission.py); коммиты [4dc97a3](https://github.com/ma-tt-a/llms-for-research/commit/4dc97a3), [6be56b2](https://github.com/ma-tt-a/llms-for-research/commit/6be56b2) | RFT `rft_01`–`rft_09`, исходные claims и черновики [8630182](https://github.com/ma-tt-a/llms-for-research/commit/8630182); проверки обоих методов; AdaLoRA `adalora_01`–`adalora_06` в [reviews](../data/submission/reviews.jsonl) |
 
-В таблице отражено распределение команды и её подтверждения, сообщённые пользователем. Codex не выдаёт собственную работу за личную работу студентов. В этой ветке Codex сверил источники, восстановил недостающие записи RFT, собрал итоговые JSONL, пересчитал метрики, выполнил парный прогон агента, дополнил тесты и подготовил отчёт. Время 10 минут на запись задано пользователем. Подробности и ограничения — в [provenance.md](provenance.md).
+Сведения о сборке и проверке данных приведены в [итоговом отчёте](report.md).

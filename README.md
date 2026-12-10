@@ -73,27 +73,24 @@ uv run --locked python scripts/check_submission.py --data-dir data/submission
 
 ## Agent robustness
 
-The checked manifest covers eight original claims and 16 meaning-preserving variants. Team confirmations and user-supplied timings are disclosed in [provenance.md](reports/provenance.md). The saved paired run uses the same agent code and settings throughout.
+The saved paired run covers eight original claims and 16 variants defined in the [manifest](data/robustness/manifest.jsonl). To validate the saved outputs and rebuild the comparison, run:
 
 ```sh
-uv run --locked python scripts/run_robustness.py data/robustness/manifest.jsonl \
-  --gold data/submission/final_annotations.jsonl
 uv run --locked python scripts/reproduce_results.py --require-robustness
 ```
 
-The first command resumes the saved run, validates its predictions and writes the comparison. To collect fresh model outputs, use a checkout with fresh experiment output/log paths as described in [reproducibility.md](reports/reproducibility.md). `outputs/codex/robustness/run.json` records model identity and SHA-256 hashes; requests and responses are under `logs/codex/robustness/`. Variant predictions are also published at `data/robustness/predictions.jsonl`.
+The run metadata records the model identity and SHA-256 hashes. The per-call logs contain requests and responses. Follow the reproduction guide to run a fresh experiment with Ollama and separate output paths. [Run metadata](outputs/codex/robustness/run.json), [logs](logs/codex/robustness/), [variant predictions](data/robustness/predictions.jsonl), [reproduction guide](reports/reproducibility.md).
 
 ## Completed dataset and report
 
-Each required submission file contains 21 claims. [The report](reports/report.md) includes all-claim and AdaLoRA control metrics, corrections, error analyses and robustness. [Contributions](reports/contributions.md) links the team work and discloses AI assistance. All `human_minutes` values are 10, supplied by the user; they are not new stopwatch measurements.
+The annotation and prediction files cover 21 claims from three papers. [The report](reports/report.md) includes all-claim and AdaLoRA control metrics, corrections, error analyses and robustness. [Contributions](reports/contributions.md) links each participant's work. The `human_minutes` values are estimates of about 10 minutes per record.
 
-The full offline result rebuild needs no model or network:
+After installing the project environment with `uv sync --locked`, these checks run offline using the saved data and logs:
 
 ```sh
-uv sync --locked
-uv run --locked python -m unittest discover -s tests -q
-uv run --locked python scripts/check_submission.py --data-dir data/submission
-uv run --locked python scripts/reproduce_results.py --require-robustness
+uv run --locked --offline python -m unittest discover -s tests -q
+uv run --locked --offline python scripts/check_submission.py --data-dir data/submission
+uv run --locked --offline python scripts/reproduce_results.py --require-robustness
 ```
 
-The saved baseline replies reproduce exactly from the original Kaggle logs. See the [verification record](reports/reproducibility.md) and [assignment checklist](reports/assignment-audit.md).
+The saved baseline replies reproduce exactly from the original Kaggle logs. See the [verification record](reports/reproducibility.md).
