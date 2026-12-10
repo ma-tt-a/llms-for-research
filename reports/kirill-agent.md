@@ -15,8 +15,8 @@ CUB вырос с 95 до 186 блоков, AdaLoRA с 53 до 88. Для них
 Из корня репозитория с установленной Ollama, скачанной моделью и доступным локальным API:
 
 ```bash
-PYTHONPATH=src python run_agent.py --method agent --input data/kirill/agent_smoke.jsonl --output outputs/kirill/expanded_smoke.jsonl --log-dir logs/kirill/expanded
-PYTHONPATH=src python run_agent.py --method agent --input data/kirill/agent_rerun_12.jsonl --output outputs/kirill/expanded_12.jsonl --log-dir logs/kirill/expanded
+uv run --locked python run.py --method agent --input data/kirill/agent_smoke.jsonl --output outputs/kirill/expanded_smoke.jsonl --log-dir logs/kirill/expanded
+uv run --locked python run.py --method agent --input data/kirill/agent_rerun_12.jsonl --output outputs/kirill/expanded_12.jsonl --log-dir logs/kirill/expanded
 ```
 
 Первую команду используют для проверки запуска: одна запись, в журнале присутствуют verify и self_check. Вторую выполняют на тех же настройках после успешной проверки первого примера. При изменении общих промптов, поиска или перепроверки потребуется полный прогон по data/submission/inputs.jsonl в новый файл. Последовательные запуски на том же входе и с тем же путем вывода пропускают уже готовые ID; для другого варианта эксперимента нужен новый путь.
@@ -36,15 +36,15 @@ PYTHONPATH=src python run_agent.py --method agent --input data/kirill/agent_reru
 По сообщению Кирилла независимая проверка еще не проводилась. В исходном манифесте у всех 16 вариантов semantic_equivalence_checked равен false, а checked_by равен null. Проверяющий участник заполняет semantic_equivalence_checked и checked_by в манифесте после сверки. Команда для подготовки входов работает без модели.
 
 ```bash
-python scripts/prepare_agent_robustness.py
+uv run --locked python scripts/prepare_agent_robustness.py
 ```
 
 Команды эксперимента для запуска после согласования:
 
 ```bash
-PYTHONPATH=src python run_agent.py --method agent --input data/robustness/originals.jsonl --output outputs/kirill/robust_originals.jsonl --log-dir logs/kirill/robustness
-PYTHONPATH=src python run_agent.py --method agent --input data/robustness/inputs.jsonl --output data/robustness/predictions.jsonl --log-dir logs/kirill/robustness
-python scripts/score_agent_robustness.py data/robustness/manifest.jsonl outputs/kirill/robust_originals.jsonl data/robustness/predictions.jsonl data/submission/final_annotations.jsonl
+uv run --locked python run.py --method agent --input data/robustness/originals.jsonl --output outputs/kirill/robust_originals.jsonl --log-dir logs/kirill/robustness
+uv run --locked python run.py --method agent --input data/robustness/inputs.jsonl --output data/robustness/predictions.jsonl --log-dir logs/kirill/robustness
+uv run --locked python scripts/score_agent_robustness.py data/robustness/manifest.jsonl outputs/kirill/robust_originals.jsonl data/robustness/predictions.jsonl data/submission/final_annotations.jsonl
 ```
 
 Оценка использует согласованные метки оригиналов и подписи о проверке эквивалентности из манифеста. Для каждого преобразования выводятся числитель и знаменатель совпадений вердикта, точного совпадения множества bid, accuracy до и после. Список по ID позволяет выбрать два действительных случая для разбора после запуска.
