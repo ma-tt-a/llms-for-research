@@ -1,4 +1,4 @@
-"""Run either SciAudit method on the shared inputs."""
+"""Run either claim-checking method on the shared inputs."""
 import argparse
 import json
 import os
@@ -28,7 +28,7 @@ def run_agent(args, cases):
     if args.instance_id is None:
         return invoke(args.input.resolve())
 
-    with TemporaryDirectory(prefix="sciaudit-agent-") as directory:
+    with TemporaryDirectory(prefix="llms-for-research-agent-") as directory:
         input_path = Path(directory) / "inputs.jsonl"
         input_path.write_text(json.dumps(cases[0][0], ensure_ascii=False) + "\n", encoding="utf-8")
         return invoke(input_path)
@@ -91,7 +91,7 @@ def main():
             parser.error("require 0 < --max-new-tokens < --context")
         run(args, cases)
     except (OSError, ValueError, RuntimeError, ImportError) as exc:
-        sys.exit(f"SciAudit: {exc}")
+        sys.exit(f"run.py: {exc}")
 
 
 if __name__ == "__main__":

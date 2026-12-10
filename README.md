@@ -1,6 +1,6 @@
 # llms-for-research
 
-SciAudit checks scientific claims against structured papers. The baseline makes one Qwen request per claim. The agent searches the paper with BM25, verifies the claim, and checks its decision in a separate request.
+This project checks scientific claims against structured papers. The baseline makes one Qwen request per claim. The agent searches the paper with BM25, verifies the claim, and checks its decision in a separate request.
 
 ## Setup
 
