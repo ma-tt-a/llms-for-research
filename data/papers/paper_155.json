@@ -158,6 +158,14 @@
       "text": "We present a detailed ablation study in Section 4.4 to compare the performance of different importance metrics. We find the proposed metric (7) based on the sensitivity variant (11) generally performs best. We summarize the detailed algorithm in Algorithm 1."
     },
     {
+      "bid": "b088",
+      "kind": "other",
+      "section": "3.2 Importance-Aware Rank Allocation",
+      "page": 6,
+      "text": "Algorithm 1 AdaLoRA\n 1: Input: Dataset D; total iterations T ; budget schedule {b(t) }T\n                                                                  t=0 ; hyperparameters η, γ, β1 , β2 .\n 2: for t = 1, . . . , T do\n 3:   Sample a mini-batch from D and compute the gradient ∇L(P, E, Q);\n 4:   Compute the sensitivity I (t) in (8) for every parameter in {P, E, Q};\n                    (t)             (t)\n 5:         Update I as (9) and U as (10) for every parameter in {P, E, Q};\n                     (t)\n 6:         Compute Sk,i by (7), for k = 1, . . . , n and i = 1, . . . , r ;\n                     (t+1)    (t)                             (t+1)      (t)\n 7:   Update Pk     = Pk − η∇Pk L(P, E, Q) and Qk                 = Qk − η∇Qk L(P, E, Q);\n              (t+1)       (t)                            (t)\n 8:   Update Λk     = T (Λk − η∇Λk L(P, E, Q), Sk ) given the budget b(t) .\n 9: end for\n10: Output: The fine-tuned parameters {P (T ) , E (T ) , Q(T ) }.",
+      "label": "Algorithm 1"
+    },
+    {
       "bid": "b023",
       "kind": "text",
       "section": "3.3 Global Budget Scheduler",
@@ -222,6 +230,14 @@
       "label": "Table 1"
     },
     {
+      "bid": "b054",
+      "kind": "table",
+      "section": "4.1 Natural Language Understanding",
+      "page": 7,
+      "text": "Table 1: Results with DeBERTaV3-base on GLUE development set. The best results on each dataset are shown\nin bold. We report the average correlation for STS-B. Full FT, HAdapter and PAdapter represent full fine-tuning,\nHoulsby adapter, and Pfeiffer adapter respectively. We report mean of 5 runs using different random seeds.\n\n                            MNLI       SST-2 CoLA             QQP         QNLI RTE MRPC STS-B All\nMethod       # Params\n                            m/mm        Acc   Mcc             Acc/F1       Acc Acc  Acc  Corr Ave.\nFull FT        184M      89.90/90.12 95.63      69.19 92.40/89.80 94.03 83.75             89.46   91.60   88.09\nBitFit         0.1M      89.37/89.91 94.84      66.96 88.41/84.95 92.24 78.70             87.75   91.35   86.02\nHAdapter       1.22M     90.13/90.17    95.53   68.64       91.91/89.27   94.11   84.48   89.95   91.48   88.12\nPAdapter       1.18M     90.33/90.39    95.61   68.77       92.04/89.40   94.29   85.20   89.46   91.54   88.24\nLoRAr=8        1.33M     90.65/90.69    94.95   69.82       91.99/89.38   93.87   85.20   89.95   91.60   88.34\nAdaLoRA        1.27M     90.76/90.79    96.10   71.45       92.23/89.74   94.55   88.09   90.69   91.84   89.31\nHAdapter       0.61M     90.12/90.23    95.30   67.87       91.65/88.95   93.76   85.56   89.22   91.30   87.93\nPAdapter       0.60M     90.15/90.28    95.53   69.48       91.62/88.86   93.98   84.12   89.22   91.52   88.04\nHAdapter       0.31M     90.10/90.02    95.41   67.65       91.54/88.81   93.52   83.39   89.25   91.31   87.60\nPAdapter       0.30M     89.89/90.06    94.72   69.06       91.40/88.62   93.87   84.48   89.71   91.38   87.90\nLoRAr=2        0.33M     90.30/90.38    94.95   68.71       91.61/88.91   94.03   85.56   89.71   91.68   88.15\nAdaLoRA        0.32M     90.66/90.70    95.80   70.04       91.78/89.16   94.49   87.36   90.44   91.63   88.86",
+      "label": "Table 1"
+    },
+    {
       "bid": "b032",
       "kind": "text",
       "section": "4 Experiments",
@@ -265,6 +281,14 @@
       "label": "Table 2"
     },
     {
+      "bid": "b055",
+      "kind": "table",
+      "section": "4.2 Question Answering",
+      "page": 8,
+      "text": "Table 2: Results with DeBERTaV3-base on SQuAD v1.1 and SQuADv2.0. Here # Params is the\nnumber of trainable parameters relative to that in full fine-tuning. We report EM/F1. The best results\nin each setting are shown in bold.\n\n                              SQuADv1.1                                         SQuADv2.0\nFull FT                        86.0 / 92.7                                        85.4 / 88.4\n# Params       0.08%       0.16%        0.32%       0.65%        0.08%        0.16%       0.32%           0.65%\nHAdapter 84.4/91.5 85.3/92.1 86.1/92.7 86.7/92.9 83.4/86.6 84.3/87.3 84.9/87.9 85.4/88.3\nPAdapter 84.4/91.7 85.9/92.5 86.2/92.8 86.6/93.0 84.2/87.2 84.5/87.6 84.9/87.8 84.5/87.5\nLoRA     86.4/92.8 86.6/92.9 86.7/93.1 86.7/93.1 84.7/87.5 83.6/86.7 84.5/87.4 85.0/88.0\nAdaLoRA 87.2/93.4 87.5/93.6 87.5/93.7 87.6/93.7 85.6/88.7 85.7/88.8 85.5/88.6 86.0/88.9",
+      "label": "Table 2"
+    },
+    {
       "bid": "b038",
       "kind": "text",
       "section": "4.2 Question Answering",
@@ -284,6 +308,14 @@
       "section": "4.3 Natural Language Generation",
       "page": 8,
       "text": "Table 3: Results with BART-large on XSum and CNN/DailyMail. Here # Params is the number of trainable parameters relative to that in full fine-tuning. We report R-1/2/L. The best results are shown in bold.",
+      "label": "Table 3"
+    },
+    {
+      "bid": "b056",
+      "kind": "table",
+      "section": "4.3 Natural Language Generation",
+      "page": 8,
+      "text": "Table 3: Results with BART-large on XSum and CNN/DailyMail. Here # Params is the number of trainable\nparameters relative to that in full fine-tuning. We report R-1/2/L. The best results are shown in bold.\n\n               # Params        Method                 XSum                 CNN/DailyMail\n               100%             Full FT       45.49 / 22.33 / 37.26      44.16 / 21.28 / 40.90\n                               LoRA           43.95 / 20.72 / 35.68      45.03 / 21.84 / 42.15\n               2.20%\n                              AdaLoRA         44.72 / 21.46 / 36.46      45.00 / 21.89 / 42.16\n                               LoRA           43.40 / 20.20 / 35.20      44.72 / 21.58 / 41.84\n               1.10%\n                              AdaLoRA         44.35 / 21.13 / 36.13      44.96 / 21.77 / 42.09\n                               LoRA           43.18 / 19.89 / 34.92      43.95 / 20.91 / 40.98\n               0.26%\n                              AdaLoRA         43.55 / 20.17 / 35.20      44.39 / 21.28 / 41.50\n                               LoRA           42.81 / 19.68 / 34.73      43.68 / 20.63 / 40.71\n               0.13%\n                              AdaLoRA         43.29 / 19.95 / 35.04      43.94 / 20.83 / 40.96",
       "label": "Table 3"
     },
     {
@@ -338,6 +370,14 @@
       "label": "Table 4"
     },
     {
+      "bid": "b057",
+      "kind": "table",
+      "section": "4.4 Analysis",
+      "page": 9,
+      "text": "Table 4: We present two ablation studies in this table: (i) Comparison between AdaLoRA and\nstructured pruning on LoRA. (ii) Comparison of different importance metrics for AdaLoRA.\n\n                                                     SST-2                                         RTE                                             CoLA\n     # Params                         0.08%          0.16%        0.65%              0.08%        0.16%        0.65%                 0.08%          0.16%         0.65%\n Prune LoRA                            94.84          94.50       94.95              86.28        86.15        87.00                  66.71         69.29         69.57\n AdaLoRA                               95.52          95.80       96.10              87.36        87.73        88.09                  70.21         70.04         71.45\n s(·) = I(·)                           94.61          95.30       95.64              87.36        87.71        88.10                  66.71         68.83         70.19\n  Si = |λi |                           95.41          95.41       95.87              87.00        86.28        88.00                  67.67         68.44         70.38",
+      "label": "Table 4"
+    },
+    {
       "bid": "b048",
       "kind": "text",
       "section": "4.4 Analysis",
@@ -357,6 +397,14 @@
       "section": "4.4 Analysis",
       "page": 10,
       "text": "Table 5: We present ablation studies about SVD-based adaptation, orthogonal regularization, and budget allocation in this table. For MNLI, we report the average score of m/mm acc.",
+      "label": "Table 5"
+    },
+    {
+      "bid": "b058",
+      "kind": "table",
+      "section": "4.4 Analysis",
+      "page": 10,
+      "text": "Table 5: We present ablation studies about SVD-based adaptation, orthogonal regularization, and\nbudget allocation in this table. For MNLI, we report the average score of m/mm acc.\n\n                                        SST-2                                           MNLI\n       # Params       0.08%       0.16%        0.32%        0.65%    0.08%        0.16%   0.32%                  0.65%\n       LoRA           94.38       94.95          -          94.95    90.19        90.34      -                       90.57\n      LoRAregu          -         94.61        94.72        94.61      -          90.30    90.40                     90.66\n     SVD-LoRA         95.33       95.18        95.07        95.53    90.28        90.25    90.52                     90.62\n    AdaLoRAγ = 0      95.41       95.10        95.30        95.10    90.37        90.34    90.56                     90.43\n      AdaLoRA         95.64       95.80        96.10        96.10    90.65        90.68    90.66                     90.77",
       "label": "Table 5"
     },
     {
@@ -380,6 +428,220 @@
       "section": "5 Conclusion",
       "page": 10,
       "text": "We propose a parameter-efficient fine-tuning method – AdaLoRA that adaptively allocates the parameter budget according to importance scoring. In AdaLoRA, we parameterize the incremental updates of weight matrices in the form of singular value decomposition. Then, we dynamically allocate the parameter budget among incremental matrices by manipulating the singular values based on a new importance metric. Such an approach effectively improves the model performance and parameter efficiency. We conduct extensive experiments on natural language processing, question answering and natural language generation tasks. Results show that AdaLoRA outperforms existing approaches."
+    },
+    {
+      "bid": "b059",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "R EFERENCES\nJimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E Hinton. Layer normalization. arXiv preprint\n  arXiv:1607.06450, 2016.\n\nTom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal,\n  Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel\n  Herbert-Voss, Gretchen Krueger, Tom Henighan, Rewon Child, Aditya Ramesh, Daniel M. Ziegler,\n  Jeffrey Wu, Clemens Winter, Christopher Hesse, Mark Chen, Eric Sigler, Mateusz Litwin, Scott\n  Gray, Benjamin Chess, Jack Clark, Christopher Berner, Sam McCandlish, Alec Radford, Ilya\n  Sutskever, and Dario Amodei. Language models are few-shot learners. In Hugo Larochelle,\n  Marc’Aurelio Ranzato, Raia Hadsell, Maria-Florina Balcan, and Hsuan-Tien Lin (eds.), Advances\n  in Neural Information Processing Systems 33: Annual Conference on Neural Information Process-\n  ing Systems 2020, NeurIPS 2020, December 6-12, 2020, virtual, 2020.\n\nJian-Feng Cai, Emmanuel J Candès, and Zuowei Shen. A singular value thresholding algorithm for\n   matrix completion. SIAM Journal on optimization, 20(4):1956–1982, 2010."
+    },
+    {
+      "bid": "b060",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of deep\n  bidirectional transformers for language understanding. In Proceedings of the 2019 Conference of\n  the North American Chapter of the Association for Computational Linguistics: Human Language\n  Technologies, Volume 1 (Long and Short Papers), pp. 4171–4186, Minneapolis, Minnesota, 2019.\n  Association for Computational Linguistics. doi: 10.18653/v1/N19-1423.\n\nDemi Guo, Alexander M Rush, and Yoon Kim. Parameter-efficient transfer learning with diff pruning.\n  arXiv preprint arXiv:2012.07463, 2020.\n\nJunxian He, Chunting Zhou, Xuezhe Ma, Taylor Berg-Kirkpatrick, and Graham Neubig. Towards\n  a unified view of parameter-efficient transfer learning. In International Conference on Learning\n  Representations, 2022. URL https://openreview.net/forum?id=0RDcd5Axok.\n\nPengcheng He, Jianfeng Gao, and Weizhu Chen. Debertav3: Improving deberta using electra-style\n  pre-training with gradient-disentangled embedding sharing. arXiv preprint arXiv:2111.09543,\n  2021a.\n\nPengcheng He, Xiaodong Liu, Jianfeng Gao, and Weizhu Chen. Deberta: Decoding-enhanced bert\n  with disentangled attention. In International Conference on Learning Representations, 2021b."
+    },
+    {
+      "bid": "b061",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Karl Moritz Hermann, Tomas Kocisky, Edward Grefenstette, Lasse Espeholt, Will Kay, Mustafa\n  Suleyman, and Phil Blunsom. Teaching machines to read and comprehend. Advances in neural\n  information processing systems, 28, 2015.\n\nNeil Houlsby, Andrei Giurgiu, Stanislaw Jastrzebski, Bruna Morrone, Quentin De Laroussilhe,\n  Andrea Gesmundo, Mona Attariyan, and Sylvain Gelly. Parameter-efficient transfer learning for\n  nlp. In International Conference on Machine Learning, pp. 2790–2799. PMLR, 2019.\n\nEdward J Hu, yelong shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang,\n  and Weizhu Chen. LoRA: Low-rank adaptation of large language models. In International\n  Conference on Learning Representations, 2022. URL https://openreview.net/forum?\n  id=nZeVKeeFYf9.\n\nVladimir Koltchinskii, Karim Lounici, and Alexandre B Tsybakov. Nuclear-norm penalization and\n  optimal rates for noisy low-rank matrix completion. The Annals of Statistics, 39(5):2302–2329,\n  2011.\n\nBrian Lester, Rami Al-Rfou, and Noah Constant. The power of scale for parameter-efficient prompt\n  tuning. In Proceedings of the 2021 Conference on Empirical Methods in Natural Language\n  Processing, pp. 3045–3059, Online and Punta Cana, Dominican Republic, November 2021.\n  Association for Computational Linguistics. doi: 10.18653/v1/2021.emnlp-main.243. URL https:\n  //aclanthology.org/2021.emnlp-main.243."
+    },
+    {
+      "bid": "b062",
+      "kind": "text",
+      "section": "References",
+      "page": 12,
+      "text": "Mike Lewis, Yinhan Liu, Naman Goyal, Marjan Ghazvininejad, Abdelrahman Mohamed, Omer\n Levy, Ves Stoyanov, and Luke Zettlemoyer. Bart: Denoising sequence-to-sequence pre-training for\n natural language generation, translation, and comprehension. arXiv preprint arXiv:1910.13461,\n 2019.\nXiang Lisa Li and Percy Liang. Prefix-tuning: Optimizing continuous prompts for generation.\n  In Chengqing Zong, Fei Xia, Wenjie Li, and Roberto Navigli (eds.), Proceedings of the 59th\n  Annual Meeting of the Association for Computational Linguistics and the 11th International\n  Joint Conference on Natural Language Processing, ACL/IJCNLP 2021, (Volume 1: Long Papers),\n  Virtual Event, August 1-6, 2021, pp. 4582–4597. Association for Computational Linguistics,\n  2021. doi: 10.18653/v1/2021.acl-long.353. URL https://doi.org/10.18653/v1/2021.\n  acl-long.353.\nChen Liang, Simiao Zuo, Minshuo Chen, Haoming Jiang, Xiaodong Liu, Pengcheng He, Tuo Zhao,\n  and Weizhu Chen. Super tickets in pre-trained language models: From model compression to\n  improving generalization. In Proceedings of the 59th Annual Meeting of the Association for\n  Computational Linguistics and the 11th International Joint Conference on Natural Language\n  Processing (Volume 1: Long Papers), pp. 6524–6538, Online, 2021. Association for Computational\n  Linguistics. doi: 10.18653/v1/2021.acl-long.510.\nChin-Yew Lin. Rouge: A package for automatic evaluation of summaries. In Text summarization\n  branches out, pp. 74–81, 2004.\nYinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike\n  Lewis, Luke Zettlemoyer, and Veselin Stoyanov. Roberta: A robustly optimized bert pretraining\n  approach. arXiv preprint arXiv:1907.11692, 2019.\nIlya Loshchilov and Frank Hutter. Decoupled weight decay regularization. In 7th International\n   Conference on Learning Representations, ICLR 2019, New Orleans, LA, USA, May 6-9, 2019.\n   OpenReview.net, 2019.\nPavlo Molchanov, Arun Mallya, Stephen Tyree, Iuri Frosio, and Jan Kautz. Importance estimation for\n  neural network pruning. In IEEE Conference on Computer Vision and Pattern Recognition, CVPR\n  2019, Long Beach, CA, USA, June 16-20, 2019, pp. 11264–11272. Computer Vision Foundation /\n  IEEE, 2019. doi: 10.1109/CVPR.2019.01152.\nShashi Narayan, Shay B Cohen, and Mirella Lapata. Don’t give me the details, just the sum-\n  mary! topic-aware convolutional neural networks for extreme summarization. arXiv preprint\n  arXiv:1808.08745, 2018.\nAdam Paszke, Sam Gross, Francisco Massa, Adam Lerer, James Bradbury, Gregory Chanan, Trevor\n  Killeen, Zeming Lin, Natalia Gimelshein, Luca Antiga, Alban Desmaison, Andreas Köpf, Edward\n Yang, Zachary DeVito, Martin Raison, Alykhan Tejani, Sasank Chilamkurthy, Benoit Steiner,\n  Lu Fang, Junjie Bai, and Soumith Chintala. Pytorch: An imperative style, high-performance deep\n  learning library. In Hanna M. Wallach, Hugo Larochelle, Alina Beygelzimer, Florence d’Alché-\n  Buc, Emily B. Fox, and Roman Garnett (eds.), Advances in Neural Information Processing Systems\n 32: Annual Conference on Neural Information Processing Systems 2019, NeurIPS 2019, December\n  8-14, 2019, Vancouver, BC, Canada, pp. 8024–8035, 2019.\nJonas Pfeiffer, Aishwarya Kamath, Andreas Rücklé, Kyunghyun Cho, and Iryna Gurevych. Adapter-\n  fusion: Non-destructive task composition for transfer learning. arXiv preprint arXiv:2005.00247,\n  2020.\nXipeng Qiu, Tianxiang Sun, Yige Xu, Yunfan Shao, Ning Dai, and Xuanjing Huang. Pre-trained\n  models for natural language processing: A survey. Science China Technological Sciences, 63(10):\n  1872–1897, 2020.\nAlec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, Ilya Sutskever, et al. Language\n  models are unsupervised multitask learners. OpenAI blog, 1(8):9, 2019.\nColin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael Matena, Yanqi\n  Zhou, Wei Li, Peter J Liu, et al. Exploring the limits of transfer learning with a unified text-to-text\n  transformer. J. Mach. Learn. Res., 21(140):1–67, 2020."
+    },
+    {
+      "bid": "b063",
+      "kind": "text",
+      "section": "References",
+      "page": 13,
+      "text": "Pranav Rajpurkar, Jian Zhang, Konstantin Lopyrev, and Percy Liang. SQuAD: 100,000+ questions for\n  machine comprehension of text. In Proceedings of the 2016 Conference on Empirical Methods in\n  Natural Language Processing, pp. 2383–2392, Austin, Texas, 2016. Association for Computational\n  Linguistics. doi: 10.18653/v1/D16-1264.\nPranav Rajpurkar, Robin Jia, and Percy Liang. Know what you don’t know: Unanswerable questions\n  for SQuAD. In Proceedings of the 56th Annual Meeting of the Association for Computational\n  Linguistics (Volume 2: Short Papers), pp. 784–789, Melbourne, Australia, 2018. Association for\n  Computational Linguistics. doi: 10.18653/v1/P18-2124.\nSylvestre-Alvise Rebuffi, Hakan Bilen, and Andrea Vedaldi. Learning multiple visual domains with\n  residual adapters. Advances in neural information processing systems, 30, 2017.\nVictor Sanh, Thomas Wolf, and Alexander M. Rush. Movement pruning: Adaptive sparsity by\n  fine-tuning. 2020.\nKim-Chuan Toh and Sangwoon Yun. An accelerated proximal gradient algorithm for nuclear norm\n  regularized linear least squares problems. Pacific Journal of optimization, 6(615-640):15, 2010.\nAlex Wang, Amanpreet Singh, Julian Michael, Felix Hill, Omer Levy, and Samuel R. Bowman.\n  GLUE: A multi-task benchmark and analysis platform for natural language understanding. In 7th\n  International Conference on Learning Representations, ICLR 2019, New Orleans, LA, USA, May\n  6-9, 2019. OpenReview.net, 2019.\nThomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, Clement Delangue, Anthony Moi,\n  Pierric Cistac, Tim Rault, Rémi Louf, Morgan Funtowicz, et al. Huggingface’s transformers:\n  State-of-the-art natural language processing. ArXiv preprint, abs/1910.03771, 2019.\nGreg Yang and Edward J Hu. Feature learning in infinite-width neural networks. arXiv preprint\n  arXiv:2011.14522, 2020.\nElad Ben Zaken, Shauli Ravfogel, and Yoav Goldberg. Bitfit: Simple parameter-efficient fine-tuning\n  for transformer-based masked language-models. arXiv preprint arXiv:2106.10199, 2021.\nQingru Zhang, Simiao Zuo, Chen Liang, Alexander Bukharin, Pengcheng He, Weizhu Chen, and\n  Tuo Zhao. Platon: Pruning large transformer models with upper confidence bound of weight\n  importance. In International Conference on Machine Learning, pp. 26809–26823. PMLR, 2022."
+    },
+    {
+      "bid": "b064",
+      "kind": "text",
+      "section": "A Global Budget Schedule",
+      "page": 14,
+      "text": "A     G LOBAL B UDGET S CHEDULE\n\nAs mentioned in Section 3.3, we propose a global budget scheduler to gradually decrease the budget\nb(t) following a cubic schedule. The detailed equation is given as follows:\n                      (0)\n                     b\n                                                                        0 ≤ t < ti\n                                        \u0001\u0010             \u00113\n                                                 i −tf\n                 (t)\n                b = b(T ) + b(0) − b(T ) 1 − Tt−t\n                                               −ti −tf                   ti ≤ t < T − tf .            (12)\n                     \n                                                                         o.w.\n                      (T )\n                       b"
+    },
+    {
+      "bid": "b065",
+      "kind": "text",
+      "section": "B GLUE Dataset Statistics",
+      "page": 14,
+      "text": "B     GLUE DATASET S TATISTICS\n\nWe present the dataset statistics of GLUE (Wang et al., 2019) in the following table."
+    },
+    {
+      "bid": "b066",
+      "kind": "table",
+      "section": "B GLUE Dataset Statistics",
+      "page": 14,
+      "text": "                      Table 6: Summary of the GLUE benchmark.\n\nCorpus     Task                #Train    #Dev      #Test   #Label               Metrics\n                      Single-Sentence Classification (GLUE)\nCoLA       Acceptability    8.5k     1k       1k       2                   Matthews corr\nSST        Sentiment        67k     872      1.8k      2                    Accuracy\n                             Pairwise Text Classification (GLUE)\nMNLI       NLI                  393k     20k      20k       3                Accuracy\nRTE        NLI                  2.5k     276       3k       2                Accuracy\nQQP        Paraphrase           364k     40k     391k       2               Accuracy/F1\nMRPC       Paraphrase           3.7k     408      1.7k      2               Accuracy/F1\nQNLI       QA/NLI               108k     5.7k     5.7k      2                Accuracy\n                               Text Similarity (GLUE)\nSTS-B      Similarity           7k      1.5k     1.4k          1        Pearson/Spearman corr",
+      "label": "Table 6"
+    },
+    {
+      "bid": "b067",
+      "kind": "text",
+      "section": "C Natural Language Understanding",
+      "page": 14,
+      "text": "C     NATURAL L ANGUAGE U NDERSTANDING\n\nC.1   B UDGET C ONFIGURATION\n\nFor each budget level, we tune the final budget b(T ) for AdaLoRA, the rank r for LoRA, the hidden\ndimension d for two adapters to match the budget requirements."
+    },
+    {
+      "bid": "b068",
+      "kind": "table",
+      "section": "C Natural Language Understanding",
+      "page": 14,
+      "text": "               Table 7: Detailed budget setup for GLUE benchmark.\n\n# Params    Houlsby Adapter (d)      Pfeiffer Adapter (d)   LoRA (r)     AdaLoRA (b(T ) )\n1.2M                 32                      64                  8             576\n0.6M                 16                      32                  4             288\n0.3M                 8                       16                  2             144",
+      "label": "Table 7"
+    },
+    {
+      "bid": "b069",
+      "kind": "text",
+      "section": "C Natural Language Understanding",
+      "page": 14,
+      "text": "Alternatively, we can also set the final average rank r̄(T ) = b(T ) /n for AdaLoRA to control the\nbudget, which is set as 2, 4, and 8 given the final budget as 144, 288, and 576 respectively. Then we\nselect the initial rank r from {4, 6, 12} for the final average rank {2, 4, 8} respectively.\n\n\nC.2   T RAINING D ETAILS\n\nWe tune the learning rate from {8 × 10−5 , 5 × 10−5 , 3 × 10−5 , 1 × 10−4 , 3 × 10−4 , 5 × 10−4 , 8 ×\n10−4 , 1 × 10−3 } and pick the best learning rate for every method. For each dataset, the batch size is\nset as identical for every method."
+    },
+    {
+      "bid": "b070",
+      "kind": "table",
+      "section": "C Natural Language Understanding",
+      "page": 15,
+      "text": " Table 8: Hyper-parameter setup of AdaLoRA for GLUE benchmark.\n\nDataset    learning rate     batch size       # epochs        γ             ti          ∆T          tf\n                   −4\nMNLI        5 × 10              32                7           0.1       8000            100      50000\nRTE        1.2 × 10−3           32               50           0.3        600              1       1800\nQNLI       1.2 × 10−3           32                5           0.1       2000            100       8000\nMRPC        1 × 10−3            32               30           0.1        600              1       1800\nQQP         5 × 10−4            32                5           0.1       8000            100      25000\nSST-2       8 × 10−4            32               24           0.1       6000            100      22000\nCoLA        5 × 10−4            32               25           0.5        800             10       3500\nSTS-B      2.2 × 10−3           32               25           0.1        800             10       2000",
+      "label": "Table 8"
+    },
+    {
+      "bid": "b071",
+      "kind": "text",
+      "section": "D Question Answering",
+      "page": 15,
+      "text": "D     Q UESTION A NSWERING\nD.1   B UDGET C ONFIGURATION\nGiven the budget, we control the trainable parameters for each method as the following table."
+    },
+    {
+      "bid": "b072",
+      "kind": "table",
+      "section": "D Question Answering",
+      "page": 15,
+      "text": "        Table 9: Detailed budget setup for question answering.\n\n# Params     Houlsby Adapter            Pfeiffer Adapter          LoRA               AdaLoRA\n                    d                           d                   r               b(T ) /r̄(T ) /r\n0.65%                 32                       64                     8             576 / 8 / 12\n0.32%                 16                       32                     4              288 / 4 / 6\n0.16%                  8                       16                     2              144 / 2 / 4\n0.08%                  4                        8                     1               72 / 1 / 2",
+      "label": "Table 9"
+    },
+    {
+      "bid": "b073",
+      "kind": "text",
+      "section": "D Question Answering",
+      "page": 15,
+      "text": "D.2   T RAINING D ETAILS\nWe set the batch size as 16. We select the learning rate from {8 × 10−5 , 5 × 10−5 , 3 × 10−5 , 1 ×\n10−4 , 3 × 10−4 , 5 × 10−4 , 8 × 10−4 , 1 × 10−3 } and pick the best-performing learning rate for every\nmethod. The configuration of AdaLoRA is listed in the following table."
+    },
+    {
+      "bid": "b074",
+      "kind": "table",
+      "section": "D Question Answering",
+      "page": 15,
+      "text": "Table 10: Hyper-parameter setup of AdaLoRA for question answering tasks.\n\nDataset         learning rate     batch size        # epochs           γ            ti        ∆T            tf\n                         −3\nSQuADv1.1         1 × 10                16               10          0.1        5000          100      25000\nSQuADv2.0         1 × 10−3              16               12          0.1        5000          100      50000",
+      "label": "Table 10"
+    },
+    {
+      "bid": "b075",
+      "kind": "text",
+      "section": "D Question Answering",
+      "page": 15,
+      "text": "D.3   DATASET\nThe statistics of question answering datasets are summarized in Table 11."
+    },
+    {
+      "bid": "b076",
+      "kind": "table",
+      "section": "D Question Answering",
+      "page": 15,
+      "text": "Table 11: Statistics of the SQuAD dataset.\n\n                          # Train          # Validation\n  SQuAD v1.1               87,599            10,570\n  SQuAD v2.0              130,319            11,873",
+      "label": "Table 11"
+    },
+    {
+      "bid": "b077",
+      "kind": "text",
+      "section": "E Natural Language Generation",
+      "page": 15,
+      "text": "E     NATURAL L ANGUAGE G ENERATION\nE.1   B UDGET C ONFIGURATION\nGiven the budget, we control the trainable parameters for each method as the following table."
+    },
+    {
+      "bid": "b078",
+      "kind": "table",
+      "section": "E Natural Language Generation",
+      "page": 16,
+      "text": "     Table 12: Detailed budget setup for summarization tasks.\n\n# Params    Houlsby Adapter     Pfeiffer Adapter           LoRA           AdaLoRA\n                   d                    d                    r           b(T ) /r̄(T ) /r\n0.65%              32                      64                    8        576 / 8 / 12\n0.32%              16                      32                    4         288 / 4 / 6\n0.16%               8                      16                    2         144 / 2 / 4\n0.08%               4                       8                    1          72 / 1 / 2",
+      "label": "Table 12"
+    },
+    {
+      "bid": "b079",
+      "kind": "text",
+      "section": "E Natural Language Generation",
+      "page": 16,
+      "text": "E.2    T RAINING D ETAILS\nWe set the batch size as 16. We select the learning rate from {8 × 10−5 , 5 × 10−5 , 3 × 10−5 , 1 ×\n10−4 , 3 × 10−4 , 5 × 10−4 , 8 × 10−4 , 1 × 10−3 } and pick the best-performing learning rate for every\nmethod. The configuration of AdaLoRA is listed in the following table."
+    },
+    {
+      "bid": "b080",
+      "kind": "table",
+      "section": "E Natural Language Generation",
+      "page": 16,
+      "text": "     Table 13: Hyper-parameter setup of AdaLoRA for summarization tasks.\n\nDataset            learning rate   batch size       # epochs           γ        ti      ∆T          tf\n                           −4\nXSum                5 × 10             64                 25           0.1     6000     100        50000\nCNN/DailyMail       5 × 10−4           32                 15           0.1     5000     100        85000",
+      "label": "Table 13"
+    },
+    {
+      "bid": "b081",
+      "kind": "text",
+      "section": "F Ablation Study for LoRA",
+      "page": 16,
+      "text": "F     A BLATION S TUDY FOR L O RA\nAs mentioned in Section 4, we find that the performance of LoRA can be further improved when\napplying it to every weight matrix, compared to fine-tuning Wq and Wv only (Hu et al., 2022). This\nobservation aligns with the empirical results of He et al. (2022). In Table 14, we follow the same\ntraining configuration as Section 4.1 and present an ablation study to illustrate this point."
+    },
+    {
+      "bid": "b082",
+      "kind": "table",
+      "section": "F Ablation Study for LoRA",
+      "page": 16,
+      "text": "Table 14: We compare the fine-tuning performance when apply LoRA to every weight matrix or\nWq , Wv only. The parameter budget is fixed as 0.3M. We report accuracy for QQP and MRPC,\naccuracy(m) for MNLI, and average correlation for STS-B.\n\n                           MNLI     QQP      CoLA          RTE          QNLI          SST-2    MRPC          STS-B\n        LoRA (Wq , Wk )    89.80    90.48     67.04        83.75        93.69         94.84     90.20        91.05\n        LoRA (all)         90.30    91.61     68.71        85.56        94.31         94.95     90.44        91.68",
+      "label": "Table 14"
+    },
+    {
+      "bid": "b083",
+      "kind": "text",
+      "section": "G Orthogonal Regularization",
+      "page": 16,
+      "text": "G     O RTHOGONAL R EGULARIZATION\nTo verify the effectiveness of (4), we plot ∥P ⊤ P − I∥2F and ∥QQ⊤ − I∥2F to show whether P and Q\nare regularized to be orthogonal. We fine-tune a DeBERTaV3-base model on SST-2 with AdaLoRA\nand follow the same training configuration as Section 4.1. We set γ as 0.1 and plot the two terms\nalong the training horizon. From Figure 4, we can see that two regularization terms can be optimized\nto a very small value (e.g., 0.001) at the beginning of training. Therefore, both P and Q can be\nenforced to be orthogonal quickly during the initial warm-up of AdaLoRA. It ensures that the triplets\nare not dependent with each other."
+    },
+    {
+      "bid": "b084",
+      "kind": "text",
+      "section": "H Comparison of Training Cost",
+      "page": 16,
+      "text": "H     C OMPARISON OF T RAINING C OST\nWe compare the training cost between AdaLoRA and LoRA in the following table. We use two\nmethods to fine-tune DeBERTaV3-base on a single NVIDIA V100 GPU. We do training only and set\nhyperparameters, e.g., batch size and training epochs, the same as in Section 4.\nTable 15 shows that AdaLoRA incurs 11% additional training time on MNLI and 16% on SQuADv2\nunder different budgets. The memory footprint of two methods are quite close. Such results\ndemonstrate that AdaLoRA does not incur significant training overheads. The reason behind is that"
+    },
+    {
+      "bid": "b085",
+      "kind": "other",
+      "section": "G Orthogonal Regularization",
+      "page": 17,
+      "text": "                             100                                                       100\n\n                      10−1                                                      10−1\n\n\n             ||P>P − I||2F\n                      10−2                                             ||QQ> − I||2F\n                                                                                10−2\n\n                      10−3                                                      10−3\n\n                      10−4                                                      10−4\n\n                                   0       20000          40000                              0       20000          40000\n                                             Iterations                                                Iterations\n\n                              (a) P of Wo at the first layer.                           (b) Q of Wo at the first layer.\n                             100\n                                                                                10−1\n                      10−1\n\n\n             ||P>P − I||2F                                             ||QQ> − I||2F\n                                                                                10−2\n                      10−2\n\n                      10−3                                                      10−3\n\n\n                      10−4\n                                                                                10−4\n                                   0       20000          40000                              0       20000          40000\n                                             Iterations                                                Iterations\n\n                             (c) P of Wf2 at the first layer.                          (d) Q of Wf2 at the first layer\n\nFigure 4: We plot the ∥P ⊤ P − I∥2F and ∥QQ⊤ − I∥2F when fine-tuning DeBERTaV3-base on SST-2.",
+      "label": "Figure 4"
+    },
+    {
+      "bid": "b086",
+      "kind": "table",
+      "section": "H Comparison of Training Cost",
+      "page": 17,
+      "text": "Table 15: Comparison of practical training cost between AdaLoRA and LoRA.\n\n                    Dataset      # Param           Method               GPU Mem              Time/epoch\n                                                   LoRA                  11.094 GB               105 min\n                                   0.08%\n                                                  AdaLoRA                11.104 GB               116 min\n                                                   LoRA                  11.098 GB               105 min\n                     MNLI          0.16%\n                                                  AdaLoRA                11.110 GB               117 min\n                                                   LoRA                  11.128 GB               105 min\n                                   0.65%\n                                                  AdaLoRA                11.188 GB               117 min\n                                                   LoRA                  13.138 GB                60 min\n                                   0.08%\n                                                  AdaLoRA                13.148 GB                71 min\n                                                   LoRA                  13.142 GB                61 min\n                         SST-2     0.16%\n                                                  AdaLoRA                13.164 GB                71 min\n                                                   LoRA                  13.170 GB                61 min\n                                   0.65%\n                                                  AdaLoRA                13.226 GB                71 min",
+      "label": "Table 15"
+    },
+    {
+      "bid": "b087",
+      "kind": "text",
+      "section": "H Comparison of Training Cost",
+      "page": 17,
+      "text": "we only evaluate the importance score for small incremental matrices P ΛQ. Their total number of\nparameters is usually less than 1% of pre-trained weights. Therefore, it does not lead to significant\ncomputational cost to update the importance scores of these well-structured small matrices, compared\nto forward-backward pass of full model."
     }
   ]
 }
