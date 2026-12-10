@@ -8,20 +8,22 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from src.llms_for_research.baseline import REVISION, ROOT, check_inputs, run
+from src.llms_for_research.paper_loader import load_paper
 
 
 def run_agent(args, cases):
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(ROOT / "src"), env.get("PYTHONPATH"))))
     output_path = args.output.resolve()
-    log_path = ROOT / "logs" / f"{output_path.stem}.jsonl"
+    log_dir = args.log_dir.resolve() if args.log_dir is not None else ROOT / "logs"
+    log_path = log_dir / f"{output_path.stem}.jsonl"
     if args.input.resolve() == log_path.resolve():
         raise ValueError("input and agent log must be distinct files")
 
     def invoke(input_path):
         return subprocess.call(
             [sys.executable, str(ROOT / "run_agent.py"), "--method", "agent",
-             "--input", str(input_path), "--output", str(output_path)],
+             "--input", str(input_path), "--output", str(output_path), "--log-dir", str(log_dir)],
             cwd=ROOT, env=env,
         )
 
@@ -39,10 +41,10 @@ def main():
     parser.add_argument("--method", choices=["baseline", "agent"], default="baseline")
     parser.add_argument("--input", type=Path, default=ROOT / "data/submission/inputs.jsonl")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--log-dir", type=Path)
     parser.add_argument("--instance-id", help="Run a one-claim pilot and use separate default output paths")
     parser.add_argument("--check-inputs", action="store_true", help="Validate the input and corpus offline, then exit")
     baseline = parser.add_argument_group("baseline options")
-    baseline.add_argument("--log-dir", type=Path)
     baseline.add_argument("--model-dir", type=Path, help="Local HF snapshot of Qwen/Qwen3.5-9B")
     baseline.add_argument("--revision", help=f"HF revision when downloading the model (default: {REVISION})")
     baseline.add_argument("--device", choices=["auto", "cuda", "mps", "cpu"], help="Default: auto")
@@ -54,7 +56,7 @@ def main():
     args = parser.parse_args()
     baseline_options = {"revision": REVISION, "device": "auto", "quantization": "auto",
                         "context": 4096, "max_new_tokens": 512,
-                        "log_dir": None, "model_dir": None, "resume_from": None}
+                        "model_dir": None, "resume_from": None}
     if args.method == "agent":
         for option in baseline_options:
             if getattr(args, option) is not None:
@@ -64,7 +66,7 @@ def main():
             if getattr(args, option) is None:
                 setattr(args, option, default)
     try:
-        cases = check_inputs(args.input)
+        cases = check_inputs(args.input, paper_loader=load_paper)
         output_dir = Path("outputs")
         log_dir = Path("logs/baseline")
         if args.instance_id is not None:

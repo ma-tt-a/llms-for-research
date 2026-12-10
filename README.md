@@ -43,26 +43,44 @@ These commands check one claim per method with separate output and log paths.
 ```sh
 uv run --locked --extra baseline python run.py --method baseline --instance-id adalora_01 \
   --output outputs/baseline_smoke.jsonl --log-dir logs/baseline/smoke
-uv run --locked python run.py --method agent --instance-id adalora_01 --output outputs/agent_smoke.jsonl
+uv run --locked python run.py --method agent --instance-id adalora_01 \
+  --output outputs/agent_smoke.jsonl --log-dir logs/agent/smoke
 ```
 
-The baseline writes `run.json` and per-claim response files to `logs/baseline/` by default. Use a fresh `--log-dir` for a new run. `--resume-from` requires matching inputs, corpus, and runtime settings. The agent writes `logs/<output-stem>.jsonl`. Choose a fresh output stem for a new run. If the output already exists, the agent skips its existing `instance_id` values. Saved experiment results are tracked under [`data/submission/`](data/submission/) and [`logs/`](logs/).
+The baseline writes `run.json` and per-claim response files to `logs/baseline/` by default. Use a fresh `--log-dir` for a new run. `--resume-from` requires matching inputs, corpus, and runtime settings. The agent names its log `<output-stem>.jsonl` and writes it under `--log-dir`, which defaults to `logs/`. Use a fresh output and log path for a new run. If the output already exists, the agent skips its existing `instance_id` values. Saved experiment results are tracked under [`data/submission/`](data/submission/) and [`logs/`](logs/).
 
 ## Checks and scoring
 
 ```sh
 uv run --locked python -m unittest discover -s tests -q
 uv run --locked python scripts/score.py --data-dir data/submission --include-corrections
+uv run --locked python scripts/score.py --data-dir data/submission --paper-id 155 --include-corrections
 ```
 
-Scoring requires `final_annotations.jsonl` and both raw output files. `--include-corrections` also requires both corrected files with recorded human time. Add `--paper-id ID` to report metrics for the chosen control article. Counts are included for evidence precision and recall, verdict accuracy, and human corrections. A metric with a zero denominator has JSON value `null`.
+Scoring requires `final_annotations.jsonl` and both raw output files. `--include-corrections` also requires both corrected files with recorded human time. `--paper-id 155` selects the six control claims from AdaLoRA. Each run requires the records for the selected claims. Counts are included for evidence precision and recall, verdict accuracy, and human corrections. A metric with a zero denominator has JSON value `null`.
 
-Run the submission checks below once the validators are integrated.
+Run the submission checks from the repository root.
 
 ```sh
 uv run --locked python scripts/validate.py --kind paper --path data/papers/paper_155.json
 uv run --locked python scripts/validate.py --kind input --path data/submission/inputs.jsonl
 uv run --locked python scripts/validate.py --kind prediction \
-  --path outputs/agent_raw.jsonl --inputs data/submission/inputs.jsonl
+  --path data/submission/agent_raw.jsonl --inputs data/submission/inputs.jsonl
+uv run --locked python scripts/validate.py --kind prediction \
+  --path data/submission/llm_raw.jsonl --inputs data/submission/inputs.jsonl
 uv run --locked python scripts/check_submission.py --data-dir data/submission
+```
+
+## Agent robustness
+
+Prepare the eight original inputs and check their mapping to the 16 variants. Run both batches with the same agent version and model settings after a participant has confirmed equivalence in the manifest.
+
+```sh
+uv run --locked python scripts/prepare_agent_robustness.py
+uv run --locked python run.py --method agent --input data/robustness/originals.jsonl \
+  --output outputs/robust_originals.jsonl --log-dir logs/agent/robustness
+uv run --locked python run.py --method agent --input data/robustness/inputs.jsonl \
+  --output data/robustness/predictions.jsonl --log-dir logs/agent/robustness
+uv run --locked python scripts/score_agent_robustness.py data/robustness/manifest.jsonl \
+  outputs/robust_originals.jsonl data/robustness/predictions.jsonl data/submission/final_annotations.jsonl
 ```

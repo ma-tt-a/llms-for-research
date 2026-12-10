@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.llms_for_research.baseline import ROOT, VERDICTS, check_inputs
 
 
-def read_records(path, article_bids, evidence_field):
+def read_records(path, article_bids, evidence_field, required_instances):
     records = {}
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         try:
@@ -29,7 +29,7 @@ def read_records(path, article_bids, evidence_field):
             records[instance] = record
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError(f"{path}:{number}: {exc}") from exc
-    if missing := article_bids.keys() - records.keys():
+    if missing := required_instances - records.keys():
         raise ValueError(f"{path}: missing predictions or annotations for {', '.join(sorted(missing))}")
     return records
 
@@ -96,19 +96,21 @@ def main():
         if not instances:
             raise ValueError(f"no claims for paper_id {args.paper_id!r}")
         bids = {row["instance_id"]: {block["bid"] for block in paper["blocks"]} for row, paper in cases}
-        final = read_records(args.data_dir / "final_annotations.jsonl", bids, "supporting_eids")
-        for instance, row in final.items():
+        required = set(instances)
+        final = read_records(args.data_dir / "final_annotations.jsonl", bids, "supporting_eids", required)
+        for instance in instances:
+            row = final[instance]
             if (row.get("method") != "final" or row.get("review_status") not in {"agreed", "resolved"}
                     or not row.get("annotator_id") or not row.get("reviewer_id")
                     or row["annotator_id"] == row["reviewer_id"]):
                 raise ValueError(f"{instance}: expected a final annotation agreed with another participant")
         results = {"paper_id": args.paper_id, "claims": len(instances), "methods": {}}
         for method, prefix in (("baseline", "llm"), ("agent", "agent")):
-            raw = read_records(args.data_dir / f"{prefix}_raw.jsonl", bids, "predicted_eids")
+            raw = read_records(args.data_dir / f"{prefix}_raw.jsonl", bids, "predicted_eids", required)
             metrics = score(instances, raw, final)
             if args.include_corrections:
                 name = f"{prefix}_corrected"
-                corrected = read_records(args.data_dir / f"{name}.jsonl", bids, "supporting_eids")
+                corrected = read_records(args.data_dir / f"{name}.jsonl", bids, "supporting_eids", required)
                 metrics["human_corrections"] = summarize_corrections(instances, raw, corrected, name)
             results["methods"][method] = metrics
         print(json.dumps(results, ensure_ascii=False, indent=2, sort_keys=True))
