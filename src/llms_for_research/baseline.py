@@ -9,6 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from . import validation
 from .bm25 import bm25
 from .validation import TAGS, VERDICTS
 
@@ -18,49 +19,28 @@ REVISION = "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
 PROMPT = ROOT / "prompts/baseline.txt"
 
 
-def check_inputs(path):
-    cases, papers, seen = [], {}, set()
-    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+def check_inputs(path, *, paper_loader=None):
+    """Load each article once. A shared loader may be passed as (path, paper_id)."""
+    cases = []
+    papers = {}
+    rows = validation.read_jsonl(path)
+    if not rows:
+        raise ValueError(f"{path}: empty inputs")
+
+    for line_no, row in enumerate(rows, 1):
         try:
-            row = json.loads(line)
-            if not isinstance(row, dict) or row.keys() != {"instance_id", "paper_id", "article_path", "claim"}:
-                raise ValueError("unexpected input fields (use inputs.jsonl)")
-            cid, pid, claim = row["instance_id"], row["paper_id"], row["claim"]
-            if not isinstance(cid, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", cid) or cid in seen:
-                raise ValueError(f"duplicate or invalid instance_id {cid!r}")
-            if not isinstance(claim, dict) or set(claim) - {"text", "claim_type", "source_location", "scope"}:
-                raise ValueError("unexpected claim fields")
-            if not all(isinstance(v, str) for v in claim.values()) or not claim.get("text", "").strip():
-                raise ValueError("claim must have text")
+            validation.validate_claim_input(row)
+            pid = row["paper_id"]
             paper_path = (ROOT / row["article_path"]).resolve()
             if paper_path not in papers:
-                paper = json.loads(paper_path.read_text(encoding="utf-8"))
-                if not isinstance(paper, dict) or not isinstance(paper.get("title"), str) or not paper["title"].strip():
-                    raise ValueError(f"missing paper title in {paper_path}")
-                blocks = paper.get("blocks")
-                if not isinstance(blocks, list) or not blocks:
-                    raise ValueError(f"expected a nonempty block list in {paper_path}")
-                for b in blocks:
-                    if not isinstance(b, dict) or not all(
-                        isinstance(b.get(k), str) and b[k].strip() for k in ("text", "bid", "section", "kind")
-                    ):
-                        raise ValueError(f"missing block content in {paper_path}")
-                    if type(b.get("page")) is not int or b["page"] < 1:
-                        raise ValueError("invalid page number")
-                    if b.get("label") is not None and not isinstance(b["label"], str):
-                        raise ValueError("invalid block label")
-                if len({b["bid"] for b in blocks}) != len(blocks):
-                    raise ValueError("duplicate bid")
-                papers[paper_path] = paper
+                paper = validation.read_json(paper_path) if paper_loader is None else paper_loader(paper_path, pid)
+                papers[paper_path] = validation.validate_paper(paper, pid)
             paper = papers[paper_path]
-            if not isinstance(pid, str) or paper["paper_id"] != pid:
+            if paper["paper_id"] != pid:
                 raise ValueError(f"paper_id mismatch for {paper_path}")
             cases.append((row, paper))
-            seen.add(cid)
-        except (OSError, ValueError, KeyError, TypeError) as exc:
+        except (OSError, ValueError) as exc:
             raise ValueError(f"{path}:{line_no}: {exc}") from exc
-    if not cases:
-        raise ValueError("empty inputs")
     return cases
 
 
@@ -127,18 +107,12 @@ def canonical_bid(value, cid, bids):
     return candidates[0] if len(candidates) == 1 else value
 
 
-def prediction(raw, cid, bids):
-    def unique_keys(pairs):
-        obj = dict(pairs)
-        if len(obj) != len(pairs):
-            raise ValueError("duplicate JSON field")
-        return obj
-
+def prediction(raw, cid, bids, paper=None):
     # A single Markdown code fence changes presentation only. The verbatim reply stays in the log.
     fenced = re.fullmatch(r"```(?:json)?[ \t]*\n(.*?)\n```", raw.strip(), flags=re.DOTALL | re.IGNORECASE)
     source = fenced[1] if fenced else raw
     try:
-        obj = json.loads(source, object_pairs_hook=unique_keys)
+        obj = validation.parse_json(source)
     except json.JSONDecodeError as exc:
         # Quote a bare explanation only when it is a single line and the final field.
         match = re.search(r'^[ \t]*"rationale_short"[ \t]*:[ \t]*(?P<value>[^\W\d_][^\r\n]*)\r?\n[ \t]*\}\s*\Z',
@@ -147,25 +121,10 @@ def prediction(raw, cid, bids):
             raise
         start, end = match.span("value")
         source = source[:start] + json.dumps(match["value"].rstrip(), ensure_ascii=False) + source[end:]
-        obj = json.loads(source, object_pairs_hook=unique_keys)
-    fields = {"instance_id", "verdict", "confidence", "predicted_eids", "issue_tags", "rationale_short"}
-    if not isinstance(obj, dict) or set(obj) != fields or obj["instance_id"] != cid:
-        raise ValueError("wrong fields or instance_id")
-    if not isinstance(obj["verdict"], str) or obj["verdict"] not in VERDICTS:
-        raise ValueError("invalid verdict")
-    if type(obj["confidence"]) not in (int, float) or not 0 <= obj["confidence"] <= 1:
-        raise ValueError("invalid confidence")
-    for field, allowed in (("predicted_eids", bids), ("issue_tags", TAGS)):
-        values = obj[field]
-        if field == "predicted_eids" and isinstance(values, list):
-            values = [canonical_bid(value, cid, bids) for value in values]
-            obj[field] = values
-        if (not isinstance(values, list) or not all(isinstance(v, str) and v in allowed for v in values)
-                or len(values) != len(set(values))):
-            raise ValueError(f"invalid or duplicated values in {field}")
-    if not isinstance(obj["rationale_short"], str) or not obj["rationale_short"].strip():
-        raise ValueError("empty rationale")
-    return obj
+        obj = validation.parse_json(source)
+    if isinstance(obj, dict) and isinstance(obj.get("predicted_eids"), list):
+        obj["predicted_eids"] = [canonical_bid(value, cid, bids) for value in obj["predicted_eids"]]
+    return validation.validate_prediction(obj, paper, expected_instance_id=cid, allowed_bids=bids)
 
 
 def digest(data):
@@ -296,6 +255,7 @@ def run_locked(args, cases):
                     instance_ids=[r["instance_id"] for r, _ in cases],
                     code_sha256=digest(Path(__file__).read_bytes()),
                     retrieval_sha256=digest(Path(__file__).with_name("bm25.py").read_bytes()),
+                    validation_sha256=digest(Path(validation.__file__).read_bytes()),
                     paper_sha256={r["article_path"]: digest(json_bytes(p)) for r, p in cases})
     manifest_bytes = json_bytes(manifest) + b"\n"
     if previous is not None and (previous / "run.json").read_bytes() != manifest_bytes:
@@ -320,7 +280,7 @@ def run_locked(args, cases):
         if record["instance_id"] != cid or record["paper_id"] != row["paper_id"]:
             raise ValueError(f"{path}: checkpoint belongs to a different claim or paper")
         try:
-            rows.append(prediction(record["raw_text"], cid, set(record["selected_bids"])))
+            rows.append(prediction(record["raw_text"], cid, set(record["selected_bids"]), paper))
         except ValueError as exc:
             invalid.append(f"{cid}: {exc}")
             print(invalid[-1], file=sys.stderr)
