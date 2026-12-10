@@ -65,6 +65,7 @@ def score(instances, predictions, final):
 
 def summarize_corrections(instances, predictions, corrected, method):
     changed_verdicts = changed_evidence = added_links = removed_links = 0
+    changed_rationales = changed_records = 0
     minutes = []
     for instance in instances:
         raw, human = predictions[instance], corrected[instance]
@@ -77,8 +78,13 @@ def summarize_corrections(instances, predictions, corrected, method):
         changed_evidence += previous != current
         added_links += len(current - previous)
         removed_links += len(previous - current)
+        rationale_changed = raw["rationale_short"] != human["rationale"]
+        changed_rationales += rationale_changed
+        changed_records += (raw["verdict"] != human["verdict"] or previous != current or rationale_changed)
         minutes.append(duration)
-    return {"changed_verdicts": ratio(changed_verdicts, len(instances)),
+    return {"changed_records": ratio(changed_records, len(instances)),
+            "changed_rationales": ratio(changed_rationales, len(instances)),
+            "changed_verdicts": ratio(changed_verdicts, len(instances)),
             "changed_evidence_sets": ratio(changed_evidence, len(instances)),
             "added_evidence_links": added_links, "removed_evidence_links": removed_links,
             "human_minutes_per_claim": ratio(math.fsum(minutes), len(instances))}

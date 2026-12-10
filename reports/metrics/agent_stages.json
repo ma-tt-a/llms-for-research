@@ -1,0 +1,153 @@
+{
+  "claims": 21,
+  "pairs": [
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "rft_01",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "rft_02",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "rft_03",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "rft_04",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "overclaimed",
+      "instance_id": "rft_05",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "rft_07",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "overclaimed",
+      "instance_id": "rft_08",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "contradicted",
+      "gold": "contradicted",
+      "instance_id": "rft_09",
+      "preliminary": "contradicted"
+    },
+    {
+      "calls": 3,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "rft_06",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "cub_01",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "contradicted",
+      "gold": "warranted",
+      "instance_id": "cub_02",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "cub_03",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "cub_04",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "cub_05",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "cub_06",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "adalora_01",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "adalora_02",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "adalora_03",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "adalora_04",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "adalora_05",
+      "preliminary": "warranted"
+    },
+    {
+      "calls": 2,
+      "final": "warranted",
+      "gold": "warranted",
+      "instance_id": "adalora_06",
+      "preliminary": "warranted"
+    }
+  ],
+  "total_calls": 43
+}

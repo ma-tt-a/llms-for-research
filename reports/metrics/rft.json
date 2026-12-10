@@ -1,0 +1,308 @@
+{
+  "claims": 9,
+  "methods": {
+    "agent": {
+      "errors": [
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b056"
+          ],
+          "instance_id": "rft_01",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b071"
+          ],
+          "instance_id": "rft_03",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b078"
+          ],
+          "instance_id": "rft_04",
+          "missed_bids": [
+            "b254"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "overclaimed",
+          "extra_bids": [
+            "b078"
+          ],
+          "instance_id": "rft_05",
+          "missed_bids": [
+            "b252",
+            "b253",
+            "b254",
+            "b255",
+            "b256"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b086"
+          ],
+          "instance_id": "rft_06",
+          "missed_bids": [
+            "b253",
+            "b256"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b227"
+          ],
+          "instance_id": "rft_07",
+          "missed_bids": [
+            "b229"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "overclaimed",
+          "extra_bids": [
+            "b215"
+          ],
+          "instance_id": "rft_08",
+          "missed_bids": [
+            "b216",
+            "b217"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "contradicted",
+          "extra_bids": [
+            "b220",
+            "b223"
+          ],
+          "instance_id": "rft_09",
+          "missed_bids": [
+            "b222",
+            "b225"
+          ],
+          "predicted_verdict": "contradicted"
+        }
+      ],
+      "evidence_precision": {
+        "denominator": 16,
+        "numerator": 7,
+        "value": 0.4375
+      },
+      "evidence_recall": {
+        "denominator": 20,
+        "numerator": 7,
+        "value": 0.35
+      },
+      "human_corrections": {
+        "added_evidence_links": 14,
+        "changed_evidence_sets": {
+          "denominator": 9,
+          "numerator": 6,
+          "value": 0.6666666666666666
+        },
+        "changed_rationales": {
+          "denominator": 9,
+          "numerator": 6,
+          "value": 0.6666666666666666
+        },
+        "changed_records": {
+          "denominator": 9,
+          "numerator": 6,
+          "value": 0.6666666666666666
+        },
+        "changed_verdicts": {
+          "denominator": 9,
+          "numerator": 2,
+          "value": 0.2222222222222222
+        },
+        "human_minutes_per_claim": {
+          "denominator": 9,
+          "numerator": 90.0,
+          "value": 10.0
+        },
+        "removed_evidence_links": 5
+      },
+      "verdict_accuracy": {
+        "denominator": 9,
+        "numerator": 7,
+        "value": 0.7777777777777778
+      },
+      "verdict_confusion": {
+        "contradicted": {
+          "contradicted": 1
+        },
+        "overclaimed": {
+          "warranted": 2
+        },
+        "warranted": {
+          "warranted": 6
+        }
+      }
+    },
+    "baseline": {
+      "errors": [
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b056"
+          ],
+          "instance_id": "rft_01",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b071"
+          ],
+          "instance_id": "rft_03",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b078",
+            "b081",
+            "b083",
+            "b085"
+          ],
+          "instance_id": "rft_04",
+          "missed_bids": [
+            "b254"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "overclaimed",
+          "extra_bids": [
+            "b078"
+          ],
+          "instance_id": "rft_05",
+          "missed_bids": [
+            "b252",
+            "b253",
+            "b254",
+            "b255",
+            "b256"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b086"
+          ],
+          "instance_id": "rft_06",
+          "missed_bids": [
+            "b253",
+            "b256"
+          ],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "warranted",
+          "extra_bids": [
+            "b227"
+          ],
+          "instance_id": "rft_07",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "overclaimed",
+          "extra_bids": [
+            "b215"
+          ],
+          "instance_id": "rft_08",
+          "missed_bids": [],
+          "predicted_verdict": "warranted"
+        },
+        {
+          "agreed_verdict": "contradicted",
+          "extra_bids": [
+            "b040",
+            "b220",
+            "b221",
+            "b223",
+            "b224"
+          ],
+          "instance_id": "rft_09",
+          "missed_bids": [
+            "b225"
+          ],
+          "predicted_verdict": "overclaimed"
+        }
+      ],
+      "evidence_precision": {
+        "denominator": 26,
+        "numerator": 11,
+        "value": 0.4230769230769231
+      },
+      "evidence_recall": {
+        "denominator": 20,
+        "numerator": 11,
+        "value": 0.55
+      },
+      "human_corrections": {
+        "added_evidence_links": 9,
+        "changed_evidence_sets": {
+          "denominator": 9,
+          "numerator": 6,
+          "value": 0.6666666666666666
+        },
+        "changed_rationales": {
+          "denominator": 9,
+          "numerator": 6,
+          "value": 0.6666666666666666
+        },
+        "changed_records": {
+          "denominator": 9,
+          "numerator": 6,
+          "value": 0.6666666666666666
+        },
+        "changed_verdicts": {
+          "denominator": 9,
+          "numerator": 3,
+          "value": 0.3333333333333333
+        },
+        "human_minutes_per_claim": {
+          "denominator": 9,
+          "numerator": 90.0,
+          "value": 10.0
+        },
+        "removed_evidence_links": 10
+      },
+      "verdict_accuracy": {
+        "denominator": 9,
+        "numerator": 6,
+        "value": 0.6666666666666666
+      },
+      "verdict_confusion": {
+        "contradicted": {
+          "overclaimed": 1
+        },
+        "overclaimed": {
+          "warranted": 2
+        },
+        "warranted": {
+          "warranted": 6
+        }
+      }
+    }
+  },
+  "paper_id": "24"
+}

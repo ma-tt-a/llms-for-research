@@ -73,14 +73,27 @@ uv run --locked python scripts/check_submission.py --data-dir data/submission
 
 ## Agent robustness
 
-Prepare the eight original inputs and check their mapping to the 16 variants. Run both batches with the same agent version and model settings after a participant has confirmed equivalence in the manifest.
+The checked manifest covers eight original claims and 16 meaning-preserving variants. Team confirmations and user-supplied timings are disclosed in [provenance.md](reports/provenance.md). The saved paired run uses the same agent code and settings throughout.
 
 ```sh
-uv run --locked python scripts/prepare_agent_robustness.py
-uv run --locked python run.py --method agent --input data/robustness/originals.jsonl \
-  --output outputs/robust_originals.jsonl --log-dir logs/agent/robustness
-uv run --locked python run.py --method agent --input data/robustness/inputs.jsonl \
-  --output data/robustness/predictions.jsonl --log-dir logs/agent/robustness
-uv run --locked python scripts/score_agent_robustness.py data/robustness/manifest.jsonl \
-  outputs/robust_originals.jsonl data/robustness/predictions.jsonl data/submission/final_annotations.jsonl
+uv run --locked python scripts/run_robustness.py data/robustness/manifest.jsonl \
+  --gold data/submission/final_annotations.jsonl
+uv run --locked python scripts/reproduce_results.py --require-robustness
 ```
+
+The first command resumes the saved run, validates its predictions and writes the comparison. To collect fresh model outputs, use a checkout with fresh experiment output/log paths as described in [reproducibility.md](reports/reproducibility.md). `outputs/codex/robustness/run.json` records model identity and SHA-256 hashes; requests and responses are under `logs/codex/robustness/`. Variant predictions are also published at `data/robustness/predictions.jsonl`.
+
+## Completed dataset and report
+
+Each required submission file contains 21 claims. [The report](reports/report.md) includes all-claim and AdaLoRA control metrics, corrections, error analyses and robustness. [Contributions](reports/contributions.md) links the team work and discloses AI assistance. All `human_minutes` values are 10, supplied by the user; they are not new stopwatch measurements.
+
+The full offline result rebuild needs no model or network:
+
+```sh
+uv sync --locked
+uv run --locked python -m unittest discover -s tests -q
+uv run --locked python scripts/check_submission.py --data-dir data/submission
+uv run --locked python scripts/reproduce_results.py --require-robustness
+```
+
+The archived CUDA baseline replies reproduce from their saved logs. A new CUDA smoke run was explicitly excluded by the user; `bash scripts/smoke_baseline_cuda.sh` is provided for a future NVIDIA environment. See the [verification record](reports/reproducibility.md) for what was actually executed.

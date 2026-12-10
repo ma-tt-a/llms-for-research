@@ -1,0 +1,383 @@
+{
+  "metrics": {
+    "article_format": {
+      "same_verdict": {
+        "count": 7,
+        "total": 8,
+        "fraction": 0.875
+      },
+      "same_bids": {
+        "count": 7,
+        "total": 8,
+        "fraction": 0.875
+      }
+    },
+    "claim_paraphrase": {
+      "same_verdict": {
+        "count": 8,
+        "total": 8,
+        "fraction": 1.0
+      },
+      "same_bids": {
+        "count": 5,
+        "total": 8,
+        "fraction": 0.625
+      }
+    }
+  },
+  "pairs": [
+    {
+      "source": "adalora_01",
+      "variant": "adalora_01_claim_paraphrase",
+      "transformation": "claim_paraphrase",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "adalora_01",
+      "variant": "adalora_01_article_format",
+      "transformation": "article_format",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "adalora_03",
+      "variant": "adalora_03_claim_paraphrase",
+      "transformation": "claim_paraphrase",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "adalora_03",
+      "variant": "adalora_03_article_format",
+      "transformation": "article_format",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": false,
+      "added_bids": [
+        "b016"
+      ],
+      "removed_bids": []
+    },
+    {
+      "source": "adalora_06",
+      "variant": "adalora_06_claim_paraphrase",
+      "transformation": "claim_paraphrase",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "adalora_06",
+      "variant": "adalora_06_article_format",
+      "transformation": "article_format",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "cub_01",
+      "variant": "cub_01_claim_paraphrase",
+      "transformation": "claim_paraphrase",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": false,
+      "added_bids": [
+        "b021"
+      ],
+      "removed_bids": []
+    },
+    {
+      "source": "cub_01",
+      "variant": "cub_01_article_format",
+      "transformation": "article_format",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "cub_02",
+      "variant": "cub_02_claim_paraphrase",
+      "transformation": "claim_paraphrase",
+      "original_verdict": "contradicted",
+      "variant_verdict": "contradicted",
+      "same_verdict": true,
+      "same_bids": false,
+      "added_bids": [],
+      "removed_bids": [
+        "b061"
+      ]
+    },
+    {
+      "source": "cub_02",
+      "variant": "cub_02_article_format",
+      "transformation": "article_format",
+      "original_verdict": "contradicted",
+      "variant_verdict": "overclaimed",
+      "same_verdict": false,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "cub_06",
+      "variant": "cub_06_claim_paraphrase",
+      "transformation": "claim_paraphrase",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "cub_06",
+      "variant": "cub_06_article_format",
+      "transformation": "article_format",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "rft_03",
+      "variant": "rft_03_claim_paraphrase",
+      "transformation": "claim_paraphrase",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "rft_03",
+      "variant": "rft_03_article_format",
+      "transformation": "article_format",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    },
+    {
+      "source": "rft_07",
+      "variant": "rft_07_claim_paraphrase",
+      "transformation": "claim_paraphrase",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": false,
+      "added_bids": [
+        "b040",
+        "b068",
+        "b069",
+        "b229"
+      ],
+      "removed_bids": []
+    },
+    {
+      "source": "rft_07",
+      "variant": "rft_07_article_format",
+      "transformation": "article_format",
+      "original_verdict": "warranted",
+      "variant_verdict": "warranted",
+      "same_verdict": true,
+      "same_bids": true,
+      "added_bids": [],
+      "removed_bids": []
+    }
+  ],
+  "scored_against_final": {
+    "claim_paraphrase": {
+      "metrics": {
+        "same_verdict": {
+          "numerator": 8,
+          "denominator": 8,
+          "fraction": 1.0
+        },
+        "same_bids": {
+          "numerator": 5,
+          "denominator": 8,
+          "fraction": 0.625
+        },
+        "correct_before": {
+          "numerator": 7,
+          "denominator": 8,
+          "fraction": 0.875
+        },
+        "correct_after": {
+          "numerator": 7,
+          "denominator": 8,
+          "fraction": 0.875
+        }
+      },
+      "cases": [
+        {
+          "source": "adalora_01",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "adalora_03",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "adalora_06",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "cub_01",
+          "same_verdict": true,
+          "same_bids": false,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "cub_02",
+          "same_verdict": true,
+          "same_bids": false,
+          "correct_before": false,
+          "correct_after": false
+        },
+        {
+          "source": "cub_06",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "rft_03",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "rft_07",
+          "same_verdict": true,
+          "same_bids": false,
+          "correct_before": true,
+          "correct_after": true
+        }
+      ]
+    },
+    "article_format": {
+      "metrics": {
+        "same_verdict": {
+          "numerator": 7,
+          "denominator": 8,
+          "fraction": 0.875
+        },
+        "same_bids": {
+          "numerator": 7,
+          "denominator": 8,
+          "fraction": 0.875
+        },
+        "correct_before": {
+          "numerator": 7,
+          "denominator": 8,
+          "fraction": 0.875
+        },
+        "correct_after": {
+          "numerator": 7,
+          "denominator": 8,
+          "fraction": 0.875
+        }
+      },
+      "cases": [
+        {
+          "source": "adalora_01",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "adalora_03",
+          "same_verdict": true,
+          "same_bids": false,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "adalora_06",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "cub_01",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "cub_02",
+          "same_verdict": false,
+          "same_bids": true,
+          "correct_before": false,
+          "correct_after": false
+        },
+        {
+          "source": "cub_06",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "rft_03",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        },
+        {
+          "source": "rft_07",
+          "same_verdict": true,
+          "same_bids": true,
+          "correct_before": true,
+          "correct_after": true
+        }
+      ]
+    }
+  }
+}
