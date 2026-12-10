@@ -59,7 +59,7 @@ class BaselineTests(unittest.TestCase):
             source.write_text(json.dumps(dict(ROW, article_path=str(corpus))))
             for paper, error in (
                 (dict(PAPER, title=None), "missing paper title"),
-                (dict(PAPER, blocks=["invalid"]), "missing block content"),
+                (dict(PAPER, blocks=["invalid"]), "Invalid or duplicate bid"),
                 (dict(PAPER, blocks=[dict(PAPER["blocks"][0], label=123)]), "invalid block label"),
             ):
                 with self.subTest(error=error):

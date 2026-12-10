@@ -11,6 +11,8 @@ from pathlib import Path
 
 from . import validation
 from .bm25 import bm25
+from .paper_loader import load_paper
+from .validation import VERDICTS
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = "Qwen/Qwen3.5-9B"
@@ -19,7 +21,8 @@ PROMPT = ROOT / "prompts/baseline.txt"
 
 
 def check_inputs(path, *, paper_loader=None):
-    """Load each article once. A shared loader may be passed as (path, paper_id)."""
+    """Load and validate each article once for all claims that cite it."""
+    loader = load_paper if paper_loader is None else paper_loader
     cases = []
     papers = {}
     rows = validation.read_jsonl(path)
@@ -32,7 +35,7 @@ def check_inputs(path, *, paper_loader=None):
             pid = row["paper_id"]
             paper_path = (ROOT / row["article_path"]).resolve()
             if paper_path not in papers:
-                paper = validation.read_json(paper_path) if paper_loader is None else paper_loader(paper_path, pid)
+                paper = loader(paper_path, pid)
                 papers[paper_path] = validation.validate_paper(paper, pid)
             paper = papers[paper_path]
             if paper["paper_id"] != pid:
