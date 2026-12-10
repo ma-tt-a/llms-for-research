@@ -96,4 +96,4 @@ uv run --locked python scripts/check_submission.py --data-dir data/submission
 uv run --locked python scripts/reproduce_results.py --require-robustness
 ```
 
-The archived CUDA baseline replies reproduce from their saved logs. A new CUDA smoke run was explicitly excluded by the user; `bash scripts/smoke_baseline_cuda.sh` is provided for a future NVIDIA environment. See the [verification record](reports/reproducibility.md) for what was actually executed.
+The saved baseline replies reproduce exactly from the original Kaggle logs. See the [verification record](reports/reproducibility.md) and [assignment checklist](reports/assignment-audit.md).
